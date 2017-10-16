@@ -59,16 +59,75 @@ if instance.primary(instance.view) != instance.id && instance.prePrepared(string
 		}
 	}
 	cert.prepare = append(cert.prepare, prep)
+        return instance.maybeSendCommit(string(prep.BlockHash), prep.View, prep.SequenceNumber)
 ```
->注意`cert := instance.getCert(prep.View, prep.SequenceNumber)`返回的证书`cert`的数据结构是: 
+> 注意`cert := instance.getCert(prep.View, prep.SequenceNumber)`返回的证书`cert`的数据结构是: 
+> ```
+> type msgCert struct {
+>  	digest      string
+>  	prePrepare  *types.PrePrepare
+> 	sentPrepare bool
+>  	prepare     []*types.Prepare
+>  	sentCommit  bool
+>  	commit      [] *types.Commit
+> }
+> ```
+> 其中`prepare`和`commit`都是指针数组，因为里面存放的不止是该节点自己发起的`prepare`和`commit`消息，还有收到的来自其他节点的`prepare`和`commit`消息，对这些消息的数量进行判断来判断该`block`是否处于`prepared`或者是`commited`的状态。
+在`for`循环里判断在`cert.prepare[]`是否已存在来自本节点的`prepare`消息，如果不存在就将该`prepare`消息存储到`cert.prepare`数组里，然后接着调用`func (instance *pbftCore) maybeSendCommit(digest string, v uint64, n uint64) error`。
+
+4、在`func (instance *pbftCore) maybeSendCommit(digest string, v uint64, n uint64) error`里首先获得block对应的证书,然后判断该block是否已经处于prepared状态并且还未发送commit信息：
 ```
-type msgCert struct {
- 	digest      string
- 	prePrepare  *types.PrePrepare
-	sentPrepare bool
- 	prepare     []*types.Prepare
- 	sentCommit  bool
- 	commit      [] *types.Commit
+func (instance *pbftCore) maybeSendCommit(digest string, v uint64, n uint64) error {
+	cert := instance.getCert(v, n)
+	if instance.prepared(digest, v, n) && !cert.sentCommit {
+		logger.Debugf("Replica %d broadcasting commit for view=%d/seqNo=%d",
+			instance.id, v, n)
+		commit := &types.Commit{
+			View:           v,
+			SequenceNumber: n,
+			BlockHash:      unsafe.StringBytes(digest),
+			ReplicaId:      instance.id,
+		}
+		cert.sentCommit = true
+		instance.recvCommit(commit)
+		instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_Commit{Commit: commit}} /// use channel to send commit to ProtocolManager. Zhiguo
+		///return instance.innerBroadcast(&Message{&Message_Commit{commit}})
+	}
+	return nil
 }
 ```
-其中`prepare`和`commit`都是指针数组，因为里面存放的不知是该节点自己发起的`prepare`和`commit`消息，还有收到的来自其他节点的`prepare`和`commit`消息，对这些消息的数量进行判断来判断该`block`是否处于`prepared`或者是`commited`的状态。
+> 在这个函数里是调用`instance.prepared(digest, v, n) `来判断block是否处于prepaed状态的，判断标准是
+> ```
+> func (instance *pbftCore) prepared(digest string, v uint64, n uint64) bool {
+> 	if !instance.prePrepared(digest, v, n) {
+> 		return false
+> 	}
+
+> 	if p, ok := instance.pset[n]; ok && p.View == v && p.BlockHash == digest {
+> 		return true
+> 	}
+
+> 	quorum := 0
+> 	cert := instance.certStore[msgID{v, n}]
+> 	if cert == nil {
+> 		return false
+> 	}
+
+> 	for _, p := range cert.prepare {
+> 		if p.View == v && p.SequenceNumber == n && string(p.BlockHash[:]) == digest {
+> 			quorum++
+> 		}
+> 	}
+
+> 	...
+> 	return quorum >= instance.intersectionQuorum()-1
+> }
+> ```
+> 判断方法有两个：
+> 一是看给block分配的序号n是否在pset里面存在，pset里面存着节点在上一 view 中达到prepared状态的请求的一些信息，如果存在并且view和blockhash都没有问题则说明该block已经处于prepared状态，返回ture。
+> 二是判断该节点是否收到一定数量的prepare消息，如果满足一定的数量要求则返回ture。数量要求在以下函数里定义。
+> ```
+> func (instance *pbftCore) intersectionQuorum() int {
+> 	return (instance.N + instance.f + 2) / 2
+> }
+> ```
