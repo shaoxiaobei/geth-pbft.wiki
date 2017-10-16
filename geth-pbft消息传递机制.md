@@ -26,4 +26,27 @@ func (self *CpuAgent) mine(work *Work, stop <-chan struct{}) {
 1、`func (instance *pbftCore) sendPrePrepare(block *types.Block)`接收到一个`block`之后初始化了`preprep`信息，然后在`certStore`里循环遍历所有的`prePrepare`消息看是否存在拥有相同`view`、相同`digest`但是拥有序号不同的区块，如果有的话就`return`；然后再经过其他一系列的判断（如判断n是否在高低水位之间等）后如果无问题就给该`block`颁发一个`prePrepare`证书，并把`prePrepare`消息放入到`commChan`。
 
 2、在`func (instance *pbftCore) ProcessEvent(e events.Event) events.Event`里对传递过来的共识消息的类型进行判断并执行不同的操作。下面以收到`prePrepare`消息为例：
+```
+	case *types.PrePrepare:
+		err = instance.recvPrePrepare(et)
+```
+会调用`func (instance *pbftCore) recvPrePrepare(preprep *types.PrePrepare) error `，在该函数里面会对`PrePrepare`消息进行验证（如判断该验证是否发生的了_viewchange_、该`prePrepare`的信息对应的主节点是否发生了改变、`certStore`里是否拥有与收到的`prePrepare`消息拥有相同`view/seqNo`但不同`digest`的信息等）。如果验证无误后，就把收到的`prePrepare`消息放入到`certStore`里。接着在`if`语句里以非主节点的身份发送处于`prePrepared`状态的还未发送`Prepare`的消息：
+```
+if instance.primary(instance.view) != instance.id && instance.prePrepared(string(preprep.BlockHash), preprep.View, preprep.SequenceNumber) && !cert.sentPrepare {
+		logger.Debugf("Backup %d broadcasting prepare for view=%d/seqNo=%d", instance.id, preprep.View, preprep.SequenceNumber)
+		prep := &types.Prepare{
+			View:           preprep.View,
+			SequenceNumber: preprep.SequenceNumber,
+			BlockHash:      preprep.BlockHash,
+			ReplicaId:      instance.id,
+		}
+		cert.sentPrepare = true
+		instance.recvPrepare(prep)
+		instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_Prepare{Prepare: prep}} /// use channel to send prepare to ProtocolManager. Zhiguo
+		return nil
+	}
+```
+将`prepare`消息放入commchan等待广播。
+
+3、
 
