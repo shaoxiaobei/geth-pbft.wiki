@@ -48,5 +48,27 @@ if instance.primary(instance.view) != instance.id && instance.prePrepared(string
 ```
 将`prepare`消息放入commchan等待广播。
 
-3、
+3、注意到在`func (instance *pbftCore) recvPrePrepare(preprep *types.PrePrepare) error `里调用了`func (instance *pbftCore) recvPrepare(prep *types.Prepare) error`，在这个函数里首先对该`prepare`消息进行判断，看该消息是否来自于主节点。然后取出该`prepare`所认证的`block`对应的证书`cert`：
+```
+	cert := instance.getCert(prep.View, prep.SequenceNumber)
 
+	for _, prevPrep := range cert.prepare {
+		if prevPrep.ReplicaId == prep.ReplicaId {
+			logger.Warningf("Ignoring duplicate prepare from %d", prep.ReplicaId)
+			return nil
+		}
+	}
+	cert.prepare = append(cert.prepare, prep)
+```
+注意`cert := instance.getCert(prep.View, prep.SequenceNumber)`返回的证书`cert`的数据结构是:
+```
+type msgCert struct {
+	digest      string
+	prePrepare  *types.PrePrepare
+	sentPrepare bool
+	prepare     []*types.Prepare
+	sentCommit  bool
+	commit      []*types.Commit
+}
+```
+其中`prepare`和`commit`都是指针数组，因为里面存放的不知是该节点自己发起的`prepare`和`commit`消息，还有收到的来自其他节点的`prepare`和`commit`消息，对这些消息的数量进行判断来判断该`block`是否处于`prepared`或者是`commited`的状态。
