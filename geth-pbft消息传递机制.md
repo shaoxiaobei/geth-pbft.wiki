@@ -60,15 +60,15 @@ if instance.primary(instance.view) != instance.id && instance.prePrepared(string
 	}
 	cert.prepare = append(cert.prepare, prep)
 ```
-注意`cert := instance.getCert(prep.View, prep.SequenceNumber)`返回的证书`cert`的数据结构是:
+>注意`cert := instance.getCert(prep.View, prep.SequenceNumber)`返回的证书`cert`的数据结构是: 
 ```
 type msgCert struct {
-	digest      string
-	prePrepare  *types.PrePrepare
+ 	digest      string
+ 	prePrepare  *types.PrePrepare
 	sentPrepare bool
-	prepare     []*types.Prepare
-	sentCommit  bool
-	commit      []*types.Commit
+ 	prepare     []*types.Prepare
+ 	sentCommit  bool
+ 	commit      [] *types.Commit
 }
 ```
 其中`prepare`和`commit`都是指针数组，因为里面存放的不知是该节点自己发起的`prepare`和`commit`消息，还有收到的来自其他节点的`prepare`和`commit`消息，对这些消息的数量进行判断来判断该`block`是否处于`prepared`或者是`commited`的状态。
