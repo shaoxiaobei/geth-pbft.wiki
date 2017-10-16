@@ -96,38 +96,59 @@ func (instance *pbftCore) maybeSendCommit(digest string, v uint64, n uint64) err
 	return nil
 }
 ```
-> 在这个函数里是调用`instance.prepared(digest, v, n) `来判断block是否处于prepaed状态的，判断标准是
-> ```
-> func (instance *pbftCore) prepared(digest string, v uint64, n uint64) bool {
-> 	if !instance.prePrepared(digest, v, n) {
-> 		return false
-> 	}
+> 在这个函数里是调用`instance.prepared(digest, v, n)`来判断block是否处于prepaed状态的，判断标准是:
+```
+func (instance *pbftCore) prepared(digest string, v uint64, n uint64) bool {
+	if !instance.prePrepared(digest, v, n) {
+		return false
+	}
 
-> 	if p, ok := instance.pset[n]; ok && p.View == v && p.BlockHash == digest {
-> 		return true
-> 	}
+	if p, ok := instance.pset[n]; ok && p.View == v && p.BlockHash == digest {
+		return true
+	}
 
-> 	quorum := 0
-> 	cert := instance.certStore[msgID{v, n}]
-> 	if cert == nil {
-> 		return false
-> 	}
+	quorum := 0
+	cert := instance.certStore[msgID{v, n}]
+	if cert == nil {
+		return false
+	}
 
-> 	for _, p := range cert.prepare {
-> 		if p.View == v && p.SequenceNumber == n && string(p.BlockHash[:]) == digest {
-> 			quorum++
-> 		}
-> 	}
+	for _, p := range cert.prepare {
+		if p.View == v && p.SequenceNumber == n && string(p.BlockHash[:]) == digest {
+			quorum++
+		}
+	}
 
-> 	...
-> 	return quorum >= instance.intersectionQuorum()-1
-> }
-> ```
+	logger.Debugf("Replica %d prepare count for view=%d/seqNo=%d: %d",
+		instance.id, v, n, quorum)
+
+	return quorum >= instance.intersectionQuorum()-1
+}
+```
 > 判断方法有两个：
 > 一是看给block分配的序号n是否在pset里面存在，pset里面存着节点在上一 view 中达到prepared状态的请求的一些信息，如果存在并且view和blockhash都没有问题则说明该block已经处于prepared状态，返回ture。
 > 二是判断该节点是否收到一定数量的prepare消息，如果满足一定的数量要求则返回ture。数量要求在以下函数里定义。
-> ```
+>```
 > func (instance *pbftCore) intersectionQuorum() int {
 > 	return (instance.N + instance.f + 2) / 2
 > }
-> ```
+>```
+当判断block已经处于prepared状态后开始初始化commit，然后将commit消息放入`commChan`里面。
+
+5、将commit消息放入`commChan`里面之前会调用`func (instance *pbftCore) recvCommit(commit *types.Commit) error`，类似于`func recvPrepare()`和`func recvPrePrepare()`,在该函数里将commit消息放入了`cert.commit`数组里`cert.commit = append(cert.commit, commit)`,然后在`commit`数组里判断是否收到了一定数量的commit消息，如果有则整个共识消息的传递过程结束，将一个结构体放入`finishChan`来通知PBFT共识已经完成。
+```
+	if instance.committed(string(commit.BlockHash), commit.View, commit.SequenceNumber) {
+		instance.stopTimer()
+		instance.lastNewViewTimeout = instance.newViewTimeout
+		delete(instance.outstandingBlock, string(commit.BlockHash))
+
+		///		instance.executeOutstanding()
+		instance.finishedChan <- struct{}{} /// inform PBFT consensus is reached.  --Zhiguo
+
+		if commit.SequenceNumber == instance.viewChangeSeqNo {
+			logger.Infof("Replica %d cycling view for seqNo=%d", instance.id, commit.SequenceNumber)
+			instance.sendViewChange()
+		}
+	}
+
+```
