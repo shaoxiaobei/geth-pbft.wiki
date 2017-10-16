@@ -23,4 +23,7 @@ func (self *CpuAgent) mine(work *Work, stop <-chan struct{}) {
 ```
 3、在`func (c *PBFT) Seal(chain consensus.ChainReader, block *types.Block, stop <-chan struct{}) (*types.Block, error)`里挖到块后，将挖到的块传递给`func (instance *pbftCore) sendPrePrepare(block *types.Block)`创建PrePrepare信息，这就是geth-pbft共识机制消息传递的入口。
 # geth-pbft共识消息传递过程
-`func (instance *pbftCore) sendPrePrepare(block *types.Block)`接收到一个`block`之后初始化了`preprep`信息，
+1、`func (instance *pbftCore) sendPrePrepare(block *types.Block)`接收到一个`block`之后初始化了`preprep`信息，然后在`certStore`里循环遍历所有的`prePrepare`消息看是否存在拥有相同`view`、相同`digest`但是拥有序号不同的区块，如果有的话就`return`；然后再经过其他一系列的判断（如判断n是否在高低水位之间等）后如果无问题就给该`block`颁发一个`prePrepare`证书，并把`prePrepare`消息放入到`commChan`。
+
+2、在`func (instance *pbftCore) ProcessEvent(e events.Event) events.Event`里对传递过来的共识消息的类型进行判断并执行不同的操作。下面以收到`prePrepare`消息为例：
+
