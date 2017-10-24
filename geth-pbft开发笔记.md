@@ -16,16 +16,21 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 
 2、恢复`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`，在这个函数里对收到的checkpoint信息进行验证后把它放入了`checkpointStore`里。根据这个函数的内部调用：
 * 恢复了`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`
+* 恢复了`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`
 
-3、恢复了`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`，在这个函数进行判断：
+2.1、恢复了`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`，在这个函数进行判断：
 * 如果`checkpoint.seqNo`小于本节点的高水位把它从`instance.hChkpts`中删除，并`return false`。该字典存储那些高于本节点的高水位的`seqNo`,key是`ReplicaId`,value是`seqNo`。否则`return true`。
 * 如果`checkpoint.seqNo`大于本届点的高水位，并且`instance.hChkpts`中存储的高于本节点高水位的`checkpoint.seqNo`的个数小于f+1个，则把他放入`instance.hChkpts`并`return false`。如果`instance.hChkpts`中存储的高于本节点高水位的`checkpoint.seqNo`的个数大于f+1个，那么该checkpoint将永远达不到stable的状态，因为3f+1-（f+1）=2f<(2f+1)。在这种情况下，我们将从`instance.blockStore`里清空所有已处理的block，从`instance.outstandingBlocks`里清空所有等待处理的block，重新设置高低水位，重新设置checkpoint，并`return true`。在状态重置的过程中恢复了`func (instance *pbftCore) invalidateState`、`func (instance *pbftCore) moveWatermarks(n uint64)`等函数。
 
-4、 在`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`调用`func (instance *pbftCore) moveWatermarks(n uint64)`，恢复该函数。该函数重新设置了低水位，清空了`certStore`、`checkpointStore`、`pset`、`qset`、`chkpts`里seqNo低于低水位的block的信息。
+2.1.1、 在`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`调用`func (instance *pbftCore) moveWatermarks(n uint64)`，恢复该函数。该函数重新设置了低水位，清空了`certStore`、`checkpointStore`、`pset`、`qset`、`chkpts`里seqNo低于低水位的block的信息。
 
-5、 在`func (instance *pbftCore) moveWatermarks(n uint64)`里调用`func (instance *pbftCore) resubmitRequestBatches()`,恢复更改为`func (instance *pbftCore) resubmitBlockMsges()`。具体更改内容参见该函数。
+2.1.2、 在`func (instance *pbftCore) moveWatermarks(n uint64)`里调用`func (instance *pbftCore) resubmitRequestBatches()`,恢复更改为`func (instance *pbftCore) resubmitBlockMsges()`。具体更改内容参见该函数。
 
-6、在`func (instance *pbftCore) resubmitBlockMsges()`调用了`instance.recvBlockMsg(block)`，恢复`func (instance *pbftCore) recvBlockMsg(block *types.Block) error`。在该函数里调用`instance.sendPrePrepare(block)`把block以`PrePrepareMessage`的形式广播出去。
+2.1.3、在`func (instance *pbftCore) resubmitBlockMsges()`调用了`instance.recvBlockMsg(block)`，恢复`func (instance *pbftCore) recvBlockMsg(block *types.Block) error`。在该函数里调用`instance.sendPrePrepare(block)`把block以`PrePrepareMessage`的形式广播出去。
+
+2.2
+
+
 # handler.go
 1、给`protocolManager`增加成员变量`pbftmanager`。
 
