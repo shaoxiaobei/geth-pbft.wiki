@@ -37,7 +37,9 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 
 2.2.3、在`func (instance *pbftCore) retryStateTransfer(optional *stateUpdateTarget)`里经过一系列的验证后，调用`instance.consumer.skipTo(target.seqNo, target.id, target.replicas)`,这里把fabric里面的`func (op *obcGeneric) skipTo(seqNo uint64, id []byte, replicas []uint64)`拿到了pbft-core.go里，变为`func (instance *pbftCore) skipTo(seqNo uint64, id []byte, replicas []uint64)`,并且在pbft_message.go里定义了`type BlockchainInfo struct`,实现了`message`接口。
 
-2.2.4、在`func (instance *pbftCore) skipTo(seqNo uint64, id []byte, replicas []uint64)`里又进一步调用了`op.stack.UpdateState(&checkpointMessage{seqNo, id}, info, getValidatorHandles(replicas))`进行状态更新。这里
+2.2.4、在`func (instance *pbftCore) skipTo(seqNo uint64, id []byte, replicas []uint64)`里又进一步调用了`op.stack.UpdateState(&checkpointMessage{seqNo, id}, info, getValidatorHandles(replicas))`进行状态更新。这里把这个函数恢复到了pbtf-core.go里，其中参数`getValidatorHandles(replicas)`也进行了恢复。
+
+2.2.5、在函数这里把`BlockchainInfo`、`PeerID`都恢复到了pbft_message.go里。
 
 
 # handler.go
