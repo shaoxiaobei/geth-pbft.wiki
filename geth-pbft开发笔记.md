@@ -12,9 +12,10 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 
 4、在`func (instance *pbftCore) recvPrePrepare(preprep *types.PrePrepare) error`里更改将`block`存储到`blockStore`的部分。
 ## checkpoint部分的恢复与修改（完善中）
-1、 恢复`func (instance *pbftCore) Checkpoint(seqNo uint64, id []byte)`,在这个函数里初始化了`checkpoint`信息，把它放入了字典`instance.chkpts`（key是`seqNo`，value值是string类型的，能表示该`seqNo`对应checkpoint的状态），并把`checkpoint`信息进行了广播；调用了`instance.recvCheckpoint(chkpt)`。
+1、 恢复`func (instance *pbftCore) Checkpoint(seqNo uint64, id []byte)`,在这个函数里初始化了`checkpoint`信息，把它放入了字典`instance.chkpts`（key是`seqNo`，value值是string类型的，是checkpoint的digest），并把`checkpoint`信息进行了广播；调用了`instance.recvCheckpoint(chkpt)`。
+> `checkpointStore`里存储的是本节点的和来自其他节点的checkpoint，而`chkpts`存储的只有本节点的关于checkpoint的信息。
 
-2、恢复`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`，在这个函数里对收到的checkpoint信息进行验证后把它放入了`checkpointStore`里。根据这个函数的内部调用：
+2、恢复`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`，在这个函数里对收到的checkpoint信息进行验证后把它放入了`checkpointStore`里，并对`checkpointStore`里等于`chkpt.SequenceNumber`、`chkpt.Id`的checkpoint个数进行统计并做出相应处理。根据这个函数的内部调用：
 * 恢复了`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`
 * 恢复了`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`
 
@@ -28,7 +29,7 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 
 2.1.3、在`func (instance *pbftCore) resubmitBlockMsges()`调用了`instance.recvBlockMsg(block)`，恢复`func (instance *pbftCore) recvBlockMsg(block *types.Block) error`。在该函数里调用`instance.sendPrePrepare(block)`把block以`PrePrepareMessage`的形式广播出去。
 
-2.2、恢复了`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`
+2.2、恢复了`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`，
 
 
 # handler.go
