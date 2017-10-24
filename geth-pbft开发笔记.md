@@ -33,7 +33,11 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 
 2.2.1、在`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`里，初始化了一个`target`,他是`stateUpdateTarget`类型的，通过在`func (instance *pbftCore) updateHighStateTarget(target *stateUpdateTarget)`把`target`传递给`instance.highStateTarget = target`,获得弱认证的checkpoint的证书。因此恢复`func (instance *pbftCore) updateHighStateTarget(target *stateUpdateTarget) `。
 
-2.2.2、当`instance.skipInProgress`为true的时候进行状态转换，恢复`func (instance *pbftCore) retryStateTransfer(optional *stateUpdateTarget)`
+2.2.2、在`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *types.Checkpoint)`里，当`instance.skipInProgress`为true的时候进行状态转换，恢复`func (instance *pbftCore) retryStateTransfer(optional *stateUpdateTarget)`。
+
+2.2.3、在`func (instance *pbftCore) retryStateTransfer(optional *stateUpdateTarget)`里经过一系列的验证后，调用`instance.consumer.skipTo(target.seqNo, target.id, target.replicas)`,这里把fabric里面的`func (op *obcGeneric) skipTo(seqNo uint64, id []byte, replicas []uint64)`拿到了pbft-core.go里，变为`func (instance *pbftCore) skipTo(seqNo uint64, id []byte, replicas []uint64)`,并且在pbft_message.go里定义了`type BlockchainInfo struct`,实现了`message`接口。
+
+2.2.4、在`func (instance *pbftCore) skipTo(seqNo uint64, id []byte, replicas []uint64)`里又进一步调用了`op.stack.UpdateState(&checkpointMessage{seqNo, id}, info, getValidatorHandles(replicas))`进行状态更新。这里
 
 
 # handler.go
