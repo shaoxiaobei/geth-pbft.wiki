@@ -25,7 +25,7 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 
 5、 在`func (instance *pbftCore) moveWatermarks(n uint64)`里调用`func (instance *pbftCore) resubmitRequestBatches()`,恢复更改为`func (instance *pbftCore) resubmitBlockMsges()`。具体更改内容参见该函数。
 
-6、在`func (instance *pbftCore) resubmitBlockMsges()`调用了`instance.recvBlockMsg(block)`，恢复`func (instance *pbftCore) recvBlockMsg(block *types.Block) error`。具体更改内容参见该函数。
+6、在`func (instance *pbftCore) resubmitBlockMsges()`调用了`instance.recvBlockMsg(block)`，恢复`func (instance *pbftCore) recvBlockMsg(block *types.Block) error`。
 # handler.go
 1、给`protocolManager`增加成员变量`pbftmanager`。
 
