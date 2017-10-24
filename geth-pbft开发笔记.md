@@ -11,9 +11,20 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 3、在`func (instance *pbftCore) recvMsg(msg *types.PbftMessage, senderID uint64) (interface{}, error)`里将获取`block`的语句注释掉了，因为`block`会在`prePrepare`消息里传递过来。
 
 4、在`func (instance *pbftCore) recvPrePrepare(preprep *types.PrePrepare) error`里更改将`block`存储到`blockStore`的部分。
+## checkpoint部分的回复与修改（完善中）
+1、 恢复`func (instance *pbftCore) Checkpoint(seqNo uint64, id []byte)`,在这个函数里初始化了`checkpoint`信息，把它放入了字典`instance.chkpts`（key是`seqNo`，value值是string类型的，能表示该`seqNo`对应checkpoint的状态），并把`checkpoint`信息进行了广播；调用了`instance.recvCheckpoint(chkpt)`。
+
+2、恢复`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`，在这个函数里对收到的checkpoint信息进行验证后把它放入了`checkpointStore`里。根据这个函数的内部调用，恢复了：
+* `func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`，在这个函数进行判断：
+①如果`checkpoint.seqNo`小于本节点的高水位把它从`instance.hChkpts`中删除，并`return false`。该字典存储那些高于本节点的高水位的`seqNo`,key是`ReplicaId`,value是`seqNo`。
+
+②如果`checkpoint.seqNo`大于本届点的高水位，并且`instance.hChkpts`中存储的高于本届点高水位的`checkpoint.seqNo`的个数小于f+1个，则把他放入`instance.hChkpts`并`return false`。
+
+否则`return true`。
 # handler.go
 1、给`protocolManager`增加成员变量`pbftmanager`。
 
 2、在`func (pm *ProtocolManager) handleMsg(p *peer) error`里增加对`ConsensusMsg`的处理。
 # backend.go
 1、在`func CreateConsensusEngine(ctx *node.ServiceContext, config *Config, chainConfig *params.ChainConfig, db ethdb.Database, pm *ProtocolManager) consensus.Engine`里将`PBFT`的`manager`赋值给`protocolManager`的成员变量`pbftmanager`。
+
