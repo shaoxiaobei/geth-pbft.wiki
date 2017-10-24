@@ -29,7 +29,11 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 
 2.1.3、在`func (instance *pbftCore) resubmitBlockMsges()`调用了`instance.recvBlockMsg(block)`，恢复`func (instance *pbftCore) recvBlockMsg(block *types.Block) error`。在该函数里调用`instance.sendPrePrepare(block)`把block以`PrePrepareMessage`的形式广播出去。
 
-2.2、恢复了`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`，
+2.2、恢复了`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`，当在已存储`checkpointstore`里`sqeNo`和`id`都和接收到的checkpoint的`sqeNo`和`id`相同的checkpoint的个数等于f+1时，就说明该checkpoint在该节点上得到了一个weak certificates，就会调用这个函数。
+
+2.2.1、在`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`里，初始化了一个`target`,他是`stateUpdateTarget`类型的，通过在`func (instance *pbftCore) updateHighStateTarget(target *stateUpdateTarget)`把`target`传递给`instance.highStateTarget = target`,获得弱认证的checkpoint的证书。因此恢复`func (instance *pbftCore) updateHighStateTarget(target *stateUpdateTarget) `。
+
+2.2.2、当`instance.skipInProgress`为true的时候进行状态转换，恢复`func (instance *pbftCore) retryStateTransfer(optional *stateUpdateTarget)`
 
 
 # handler.go
