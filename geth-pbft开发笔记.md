@@ -11,7 +11,7 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 3、在`func (instance *pbftCore) recvMsg(msg *types.PbftMessage, senderID uint64) (interface{}, error)`里将获取`block`的语句注释掉了，因为`block`会在`prePrepare`消息里传递过来。
 
 4、在`func (instance *pbftCore) recvPrePrepare(preprep *types.PrePrepare) error`里更改将`block`存储到`blockStore`的部分。
-## checkpoint部分的回复与修改（完善中）
+## checkpoint部分的恢复与修改（完善中）
 1、 恢复`func (instance *pbftCore) Checkpoint(seqNo uint64, id []byte)`,在这个函数里初始化了`checkpoint`信息，把它放入了字典`instance.chkpts`（key是`seqNo`，value值是string类型的，能表示该`seqNo`对应checkpoint的状态），并把`checkpoint`信息进行了广播；调用了`instance.recvCheckpoint(chkpt)`。
 
 2、恢复`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`，在这个函数里对收到的checkpoint信息进行验证后把它放入了`checkpointStore`里。根据这个函数的内部调用：
