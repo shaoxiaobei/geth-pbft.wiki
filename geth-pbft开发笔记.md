@@ -28,7 +28,7 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 
 2.1.3、在`func (instance *pbftCore) resubmitBlockMsges()`调用了`instance.recvBlockMsg(block)`，恢复`func (instance *pbftCore) recvBlockMsg(block *types.Block) error`。在该函数里调用`instance.sendPrePrepare(block)`把block以`PrePrepareMessage`的形式广播出去。
 
-2.2
+2.2、恢复了`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`
 
 
 # handler.go
