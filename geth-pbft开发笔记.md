@@ -17,7 +17,7 @@ instance.commChan <- &types.PbftMessage{Payload: &types.PbftMessage_NewView{NewV
 2、恢复`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`，在这个函数里对收到的checkpoint信息进行验证后把它放入了`checkpointStore`里。根据这个函数的内部调用，恢复了：
 * `func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`，在这个函数进行判断：
 ①如果`checkpoint.seqNo`小于本节点的高水位把它从`instance.hChkpts`中删除，并`return false`。该字典存储那些高于本节点的高水位的`seqNo`,key是`ReplicaId`,value是`seqNo`。否则`return true`。
-②如果`checkpoint.seqNo`大于本届点的高水位，并且`instance.hChkpts`中存储的高于本届点高水位的`checkpoint.seqNo`的个数小于f+1个，则把他放入`instance.hChkpts`并`return false`。否则`return true`。
+②如果`checkpoint.seqNo`大于本届点的高水位，并且`instance.hChkpts`中存储的高于本届点高水位的`checkpoint.seqNo`的个数小于f+1个，则把他放入`instance.hChkpts`并`return false`。如果`instance.hChkpts`中存储的高于本届点高水位的`checkpoint.seqNo`的个数大于f+1个，那么该checkpoint将永远达不到stable的状态，因为3f+1-（f+1）=2f<(2f+1)。在这种情况下，我们将从`instance.blockStore`里清空所有已处理的block，从`instance.outstandingBlocks`里清空所有等待处理的block，重新设置高低水位，重新设置checkpoint，并`return true`。在状态重置的过程中恢复了`func (instance *pbftCore) invalidateState`、`func (instance *pbftCore) moveWatermarks(n uint64)`等函数。
 # handler.go
 1、给`protocolManager`增加成员变量`pbftmanager`。
 
