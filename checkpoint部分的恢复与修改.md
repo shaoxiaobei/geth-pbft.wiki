@@ -1,8 +1,8 @@
-# checkpoint部分的恢复与修改（完善中）
+# checkpoint部分的恢复与修改
 1、 恢复`func (instance *pbftCore) Checkpoint(seqNo uint64, id []byte)`,在这个函数里初始化了`checkpoint`信息，把它放入了字典`instance.chkpts`（key是`seqNo`，value值是string类型的，是checkpoint的digest），并把`checkpoint`信息进行了广播；调用了`instance.recvCheckpoint(chkpt)`。
 > `checkpointStore`里存储的是本节点的和来自其他节点的checkpoint，而`chkpts`存储的只有本节点的关于checkpoint的信息。
 
-2、恢复`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`，在这个函数里对收到的checkpoint信息进行验证后把它放入了`checkpointStore`里，并对`checkpointStore`里等于`chkpt.SequenceNumber`、`chkpt.Id`的checkpoint个数进行统计并做出相应处理。根据这个函数的内部调用：
+2、恢复`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`，在这个函数里对收到的checkpoint信息进行验证后把它放入了`checkpointStore`里，并对`checkpointStore`里等于`chkpt.SequenceNumber`、`chkpt.Id`的checkpoint个数进行统计并做出相应处理。如果checkpoint的个数大于2f+1个，将会触发`func (instance *pbftCore) processNewView() events.Event`。根据`func (instance *pbftCore) recvCheckpoint(chkpt *types.Checkpoint) events.Event`的内部调用：
 * 恢复了`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`
 * 恢复了`func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *Checkpoint)`
 
@@ -24,6 +24,21 @@
 
 2.2.3、在`func (instance *pbftCore) retryStateTransfer(optional *stateUpdateTarget)`里经过一系列的验证后，调用`instance.consumer.skipTo(target.seqNo, target.id, target.replicas)`,这里把fabric里面的`func (op *obcGeneric) skipTo(seqNo uint64, id []byte, replicas []uint64)`拿到了pbft-core.go里，变为`func (instance *pbftCore) skipTo(seqNo uint64, id []byte, replicas []uint64)`,并且在pbft_message.go里定义了`type BlockchainInfo struct`,实现了`message`接口。
 
-2.2.4、在`func (instance *pbftCore) skipTo(seqNo uint64, id []byte, replicas []uint64)`里又进一步调用了`op.stack.UpdateState(&checkpointMessage{seqNo, id}, info, getValidatorHandles(replicas))`进行状态更新。这里把这个函数恢复到了pbtf-core.go里，其中参数`getValidatorHandles(replicas)`也进行了恢复。
+2.2.4、在`func (instance *pbftCore) skipTo(seqNo uint64, id []byte, replicas []uint64)`里又进一步调用了`instance.helper.UpdateState(&checkpointMessage{seqNo, id}, info, getValidatorHandles(replicas))`,把`checkpointMessage`用`stateUpdateEvent`封装放入了manager.Queue()里。这里把这个函数恢复到了helper.go里，其中参数`getValidatorHandles(replicas)`也进行了恢复。
 
 2.2.5、在函数这里把`BlockchainInfo`、`PeerID`都恢复到了pbft_message.go里。
+
+# 补充
+在fabric里面，当接收到一个`committedEvent`的时候，将会返回一个`execDoneEvent{}`,然后再把该event交给`pbft.ProcessEvent(event)`进行处理，然后再调用`func (instance *pbftCore) execDoneSync()`,再这里面调用了`instance.Checkpoint(instance.lastExec, instance.consumer.getState())`。这就是`func (instance *pbftCore) Checkpoint(seqNo uint64, id []byte)`的入口。
+
+在geth-pbft的`func (instance *pbftCore) recvCommit(commit *types.Commit) error`里面，当该block处于`committed`状态的时候，增加语句`instance.helper.manager.Queue() <- execDoneEvent{}`,然后在`pbft.ProcessEvent(event)`里面增加对这个事件的处理：
+```
+case execDoneEvent:
+		instance.execDoneSync()
+		if instance.skipInProgress {
+			instance.retryStateTransfer(nil)
+		}
+		// We will delay new view processing sometimes
+		return instance.processNewView()
+```
+恢复`func (instance *pbftCore) execDoneSync()`，在该函数里，当当前处理的block的序号是instance.K的整数倍的时候，调用`instance.Checkpoint(instance.lastExec, instance.consumer.getState())`，初始化checkpoint信息。
