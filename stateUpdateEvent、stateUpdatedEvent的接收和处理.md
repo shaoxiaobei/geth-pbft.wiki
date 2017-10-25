@@ -19,6 +19,6 @@
 在helper.go下的`func (helper *Helper) StateUpdated(tag interface{}, target *types.BlockchainInfo)`里把`stateUpdatedEvent`放入了`manager.Queue()`，经过层层调用后该事件同样是在`func (instance *pbftCore) ProcessEvent(e events.Event) events.Event`里被处理。
 
 在`stateUpdatedEvent`里传递过来的`checkpointMessage.seqNo`如果小于本节点的低水位，那么就判断`instance.highStateTarget`是否为空。
-`instance.highStateTarget`里存放了当前结点达到弱认证的checkpoint的信息以及使该节点得到checkpoint弱认证的其他节点的ID。如果`instance.highStateTarget`不为空，但是触发`stateUpdatedEvent`的`checkpointMessage.seqNo`小于`instance.highStateTarget.seqNo`，那么将会重新触发'instance.retryStateTransfer(nil)'进行状态转换。只要是在`stateUpdatedEvent`里传递过来的`checkpointMessage.seqNo`如果小于本节点的低水位，那么就返回nil，否则就执行以后的操作——给`instance.lastExec`赋值为触发`stateUpdatedEvent`的`checkpointMessage.seqNo`、更换水位等。
+`instance.highStateTarget`里存放了当前结点达到弱认证的checkpoint的信息以及使该节点得到checkpoint弱认证的其他节点的ID。如果`instance.highStateTarget`不为空，但是触发`stateUpdatedEvent`的`checkpointMessage.seqNo`小于`instance.highStateTarget.seqNo`，那么将会重新触发'instance.retryStateTransfer(nil)'进行状态转换。只要是在`stateUpdatedEvent`里传递过来的`checkpointMessage.seqNo`如果小于本节点的低水位，那么就返回nil，否则就执行以后的操作——给`instance.lastExec`赋值为触发`stateUpdatedEvent`的`checkpointMessage.seqNo`、在`func (instance *pbftCore) moveWatermarks(n uint64)`里删除各种store存储的小于低水位的block的信息等。
 
 
