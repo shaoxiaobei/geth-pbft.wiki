@@ -5,3 +5,5 @@
 [消息传递机制](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft%E6%B6%88%E6%81%AF%E4%BC%A0%E9%80%92%E6%9C%BA%E5%88%B6)
 
 [checkpoint部分的恢复与修改](https://github.com/shaoxiaobei/geth-pbft/wiki/checkpoint%E9%83%A8%E5%88%86%E7%9A%84%E6%81%A2%E5%A4%8D%E4%B8%8E%E4%BF%AE%E6%94%B9)
+
+[stateUpdateEvent、stateUpdatedEvent的接收和处理](https://github.com/shaoxiaobei/geth-pbft/wiki/stateUpdateEvent%E3%80%81stateUpdatedEvent%E7%9A%84%E6%8E%A5%E6%94%B6%E5%92%8C%E5%A4%84%E7%90%86)
