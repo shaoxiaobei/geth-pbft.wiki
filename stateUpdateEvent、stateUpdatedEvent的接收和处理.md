@@ -11,3 +11,4 @@
 	instance.updateHighStateTarget(target)
 ```
 其中，`replicas`存储了对checkpoint达成共识的f+1个节点的ID，`checkpointMessage`存储了达成共识的checkpoint。当`instance.skipInProgress`为true的时候进行状态转换，把`target`传入`func (instance *pbftCore) retryStateTransfer(optional *stateUpdateTarget)`,最终在该函数里经过`instance.helper.skipTo(target.seqNo, target.id, target.replicas)`调用`func (helper *Helper) UpdateState(tag interface{}, target *types.BlockchainInfo, peers []*types.PeerID)`进行状态更新，把`stateUpdateEvent`放入了`Queue()`里。
+# stateUpdateEvent的处理过程
