@@ -8,4 +8,4 @@
 
 [stateUpdateEvent、stateUpdatedEvent的接收和处理](https://github.com/shaoxiaobei/geth-pbft/wiki/stateUpdateEvent%E3%80%81stateUpdatedEvent%E7%9A%84%E6%8E%A5%E6%94%B6%E5%92%8C%E5%A4%84%E7%90%86)
 
-[遇到的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98)
+[遇到的问题（一）](https://github.com/shaoxiaobei/geth-pbft/wiki/%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98)
