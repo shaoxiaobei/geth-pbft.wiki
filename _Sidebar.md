@@ -6,6 +6,8 @@
 
 [checkpoint部分的恢复与修改](https://github.com/shaoxiaobei/geth-pbft/wiki/checkpoint%E9%83%A8%E5%88%86%E7%9A%84%E6%81%A2%E5%A4%8D%E4%B8%8E%E4%BF%AE%E6%94%B9)
 
+[git merge](https://github.com/Agzs/geth-pbft-study/wiki/git-merge)
+
 [stateUpdateEvent、stateUpdatedEvent的接收和处理](https://github.com/shaoxiaobei/geth-pbft/wiki/stateUpdateEvent%E3%80%81stateUpdatedEvent%E7%9A%84%E6%8E%A5%E6%94%B6%E5%92%8C%E5%A4%84%E7%90%86)
 
 [遇到的问题（1）](https://github.com/shaoxiaobei/geth-pbft/wiki/%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%881%EF%BC%89)
