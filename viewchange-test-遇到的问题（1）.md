@@ -1,1 +1,29 @@
+> 触发`viewchange`的方法：修改配置文件`config.yaml`里`request`的时间为0.00003s，这个参数代表的是一个请求（`block`或者是收到的`preprepare`消息等）从接收到一直到处于`committed`状态所需要的时间。如果超过这个时间就会触发`viewchange`.
+
 # 一、
+* 出现的问题：当触发viewchange操作的时候，各个节点会曝出类似于如下错误：
+```
+2017/11/07 19:50:58 Replica 0 found incorrect signature in view-change message: %!s(<nil>)
+```
+* 出现问题的原因：在`func (instance *pbftCore) sendViewChange() events.Event`里，形成`vc.Signature`的时候有用到了`vc`：
+```
+vc.Signature, _ = signFn(accounts.Account{Address: signer}, sigHash(nil, vc).Bytes())
+```
+此时，`sigHash`里的`vc`里的参数`vc.Signature`是没有被赋值的。而在`func (instance *pbftCore) recvViewChange(vc *types.ViewChange) events.Event`里验证签名的时候用的`vc`，里面的`vc.Signature`是已经被赋值的，所以导致签名验证失败。
+* 解决问题的方法：在`pbft.go`里的`func sigHash(header *types.Header, viewChange *types.ViewChange) (hash common.Hash)`把`viewChange.Signature`注释掉。
+# 二、
+* 出现错误：
+在signer1：
+```
+2017/11/07 20:41:28 Replica 0 ignoring processNewView as it could not find view 1 in its newViewStore
+```
+在signer2：
+```
+2017/11/07 20:41:28 Replica 1 received view change quorum, processing new view
+2017/11/07 20:41:28 Replica 1 appending checkpoint from replica 0 with seqNo=0, h=0, and checkpoint digest XXX GENESIS
+2017/11/07 20:41:28 Replica 1 appending checkpoint from replica 1 with seqNo=0, h=0, and checkpoint digest XXX GENESIS
+2017/11/07 20:41:28 Replica 1 appending checkpoint from replica 2 with seqNo=0, h=0, and checkpoint digest XXX GENESIS
+2017/11/07 20:41:28 Stopping timer
+panic: runtime error: index out of range
+```
+* 出现错误的原因：
