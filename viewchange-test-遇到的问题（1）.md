@@ -26,4 +26,10 @@ vc.Signature, _ = signFn(accounts.Account{Address: signer}, sigHash(nil, vc).Byt
 2017/11/07 20:41:28 Stopping timer
 panic: runtime error: index out of range
 ```
-* 出现错误的原因：
+* 出现错误的原因：经打印排查发现，问题出现在函数`func ConvertMapToStruct(msgList map[uint64]string) []*types.XSet`里面，在该函数里只定义了数组`xset`，但是没有给他分配空间。
+* 解决问题的方法：增加两条语句
+```
+l := len(msgList)
+xset := make([]*types.XSet, l)
+```
+问题解决。
