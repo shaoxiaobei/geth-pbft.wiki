@@ -33,3 +33,11 @@ l := len(msgList)
 xset := make([]*types.XSet, l)
 ```
 问题解决。
+# 三、
+* 出现的问题：`signer1`发送`viewchange`消息后，其他节点包括`signer1`一直循环输出如下语句(以`signer1`为例)：
+```
+2017/11/09 09:27:39 Replica 0 already has a view change message for view 1 from replica 0
+```
+不能进行接下来的操作。
+* 出现问题的原因：出现这种状态的原因是因为只有`signer1`发送了`viewchange`消息，其他节点都没有发送，这样会造成永远无法收到一个`quorum`的`viewchange`消息,也就无法进行接下来的操作。
+* 解决问题的方法：在`config.yaml`里把`nullrequest`的时间由0变为5s。当一直没有要处理的区块时，时间到期后非主节点会触发`nullRequestEvent`，进而触发`viewchange`。
