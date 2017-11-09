@@ -59,4 +59,16 @@ if _, ok := instance.viewChangeStore[vcidx{vc.View, vc.ReplicaId}]; ok {
 		return nil
 	}
 ```
-`flag`的作用是使该事件的开启只开启一次。
+`flag`的作用是使该事件的开启只开启一次。加入后该段语句后，`viewchange`就可以不止主节点触发，防止进入无限循环之中。
+# 四、
+* 出现的问题：各个节点不能正确验证`new view`里的`xset`,以replica0为例:
+```
+2017/11/09 17:27:35 Replica 0 failed to verify new-view Xset: computed map[19:>��>�E�#�_Tg�)�bIvh��<V}!S 7:�}f/7� ��ʜ��䤿������V��޼0 18:�#l�7����Q?���d/��V?1Rp��5�� 4:��oz�<a�>L��d�v*����-/��)���f�� 11:&^ɶ��t)�w4�S����F�-e�mѩ 15:��D;�+��i���Ǥ�xF`Iٚ���z�%���� 16:U�c�V߲�Փ$&���F۽
+                                                                      �c��9۴�=� 6:ѻ��GB�(׍$���ݶ����9/))���/6MV 2:/'�K�9ަ�GG�TH�E:�]������, 12:�i܀0���0C\E�����|�C܏��[6��W 5:_��E�^�uR�
+                                    �q�q��r���.�� 14:]�pft=�������Θ��Tb+�8z;�q�S�� 17:��k<*��
+          �j��AH��#�+ 3:��A	�Y�;Ls�.v����Qb�yAq�М 9:h������N�iƩCY��	�|�7k�촚��  13:?	�1���Ѳ����1/��mؿ;V��� 20:��'�<���Q!��R�?rwr�� m��n�Q�Wݓ 8:�C����m�������*5s�>#�(��cC 10:�Qt&�'����u��|��p��~8|���Pn 1:4]�$%©bRRGXU�B�A����A��W�a��], received [0xc42131f7e0 0xc42131f800 0xc42131f820 0xc42131f840 0xc42131f880 0xc42131f8a0 0xc42131f8e0 0xc42131f900 0xc42131f920 0xc42131f960 0xc42131f9a0 0xc42131f9c0 0xc42131f9e0 0xc42131fa20 0xc42131fa40 0xc42131fa60 0xc42131fa80 0xc42131faa0 0xc42131fac0 0xc42131fb00]
+```
+* 出现错误的原因：在`func (instance *pbftCore) processNewView() events.Event`里将`msgList`和`nv.Xset`进行了比较，而`nv.Xset`是进行结构体转换后的`msgList`，他俩不可能相等，自然报错。
+* 解决问题的方法：将`msgList`先进行格式变化，再与`nv.Xset`进行比较，`msglist := ConvertMapToStruct(msgList)`,问题解决。
+
+
