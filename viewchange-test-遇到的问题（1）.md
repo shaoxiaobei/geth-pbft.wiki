@@ -40,4 +40,23 @@ xset := make([]*types.XSet, l)
 ```
 不能进行接下来的操作。
 * 出现问题的原因：出现这种状态的原因是因为只有`signer1`发送了`viewchange`消息，其他节点都没有发送，这样会造成永远无法收到一个`quorum`的`viewchange`消息,也就无法进行接下来的操作。
-* 解决问题的方法：在`config.yaml`里把`nullrequest`的时间由0变为5s。当一直没有要处理的区块时，时间到期后非主节点会触发`nullRequestEvent`，进而触发`viewchange`。
+* 解决问题的方法：在`config.yaml`里把`nullrequest`的时间由0变为5s。`nullrequest`对应的时间是`nullRequestTimeout`。当`block`处于`committed`状态或者是触发`stateUpdatedEvent`的时候会通过调用`func (instance *pbftCore) executeOutstanding()`层层调用进而调用`func (instance *pbftCore) startTimerIfOutstandingBlocks()`来触发`nullRequestEvent`。该事件触发后，如果该节点是主节点，会重新发送`preprepare`消息，如果是非主节点，会发送`viewchange`消息。由于在这里循环输出如上语句，所以无论是主节点还是非主节点都无法进行接下来的操作，于是在`func (instance *pbftCore) recvViewChange(vc *types.ViewChange) events.Event`的`if`条件语句里增加了如下语句来触发`nullRequestEvent`:
+```
+if _, ok := instance.viewChangeStore[vcidx{vc.View, vc.ReplicaId}]; ok {
+		logger.Warningf("Replica %d already has a view change message for view %d from replica %d", instance.id, vc.View, vc.ReplicaId)
+		/////////
+		////--xiaobei 11.9
+		if !flag && instance.nullRequestTimeout > 0 {
+			timeout := instance.nullRequestTimeout
+			if instance.primary(instance.view) != instance.id {
+				// we're waiting for the primary to deliver a null request - give it a bit more time
+				timeout += instance.requestTimeout
+			}
+			instance.nullRequestTimer.Reset(timeout, nullRequestEvent{})
+			flag = true
+		}
+		/////////
+		return nil
+	}
+```
+`flag`的作用是使该事件的开启只开启一次。
