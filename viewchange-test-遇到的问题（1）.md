@@ -70,5 +70,20 @@ if _, ok := instance.viewChangeStore[vcidx{vc.View, vc.ReplicaId}]; ok {
 ```
 * 出现错误的原因：在`func (instance *pbftCore) processNewView() events.Event`里将`msgList`和`nv.Xset`进行了比较，而`nv.Xset`是进行结构体转换后的`msgList`，他俩不可能相等，自然报错。
 * 解决问题的方法：将`msgList`先进行格式变化，再与`nv.Xset`进行比较，`msglist := ConvertMapToStruct(msgList)`,问题解决。
-
-
+# 五、
+* 出现的问题：当`signer1`触发`viewchange`之后，`signer2`成为了主节点，但是`signer2`不能进行挖矿，报错：
+```
+panic:assignment to entry in nil map
+```
+* 出现错误的原因：当`viewchange`完成之后，会触发`viewchangedEvent`，在`func (instance *pbftCore) ProcessEvent(e events.Event) events.Event`里对该事件进行处理的时候，误将`instance.blockStore`置为了`nil`。
+* 解决问题的方法：在对`viewchangedEvent`进行处理的时候，重新给`instance.blockStore`分配空间，而不是置为空：
+```
+instance.blockStore = make(map[string]*types.Block) ////--xiaobei 11.9
+```
+# 六、
+* 出现的问题：解决完上述问题之后，开启四个节点能够正确进行`viewchange`，`viewchange`完毕后也能正确进行挖矿、同步。但是当我把所有的节点都`exit`后再重新开启四个节点进行挖矿的时候，就会不断出现类似于以下的问题：
+```
+Replica 1 failed to verify new-view Xset: computed [0xc42179c300 0xc42179c320 0xc42179c340 0xc42179c360 0xc42179c380 0xc42179c3e0 0xc42179c420 0xc42179c440 0xc42179c460 0xc42179c4a0 0xc42179c4c0 0xc42179c500 0xc42179c520 0xc42179c560 0xc42179c580 0xc42179c5a0 0xc42179c5c0 0xc42179c5e0 0xc42179c600 0xc42179c620], received [0xc421785ee0 0xc421785f00 0xc421785f20 0xc421785f40 0xc421785f80 0xc421785fc0 0xc421792000 0xc421792020 0xc421792060 0xc4217920e0 0xc421792100 0xc421792120 0xc421792140 0xc421792180 0xc4217921a0 0xc4217921c0 0xc4217921e0 0xc421792200 0xc421792220 0xc421792260]
+```
+进而不断的触发`viewchange`。
+* 出现错误的原因：ch
