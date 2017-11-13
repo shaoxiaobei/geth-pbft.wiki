@@ -90,13 +90,15 @@ Replica 1 failed to verify new-view Xset: computed [0xc42179c300 0xc42179c320 0x
 1. 如果节点是主节点：触发`func (instance *pbftCore) sendNewView() events.Event`
 2. 如果节点是非主节点：触发`func (instance *pbftCore) recvNewView(nv *types.NewView) events.Event`
 两个函数都会最终触发`func (instance *pbftCore) processNewView() events.Event`。奇怪的是在同一个节点当中，无论是主节点还是非主节点，在调用`msgList := instance.assignSequenceNumbers(vset, cp.SequenceNumber) `生成`msgList`的时候，`processNewView()`与`sendNewView()/recvNewView(nv *types.NewView)`里调用`func (instance *pbftCore) assignSequenceNumbers(vset []*types.ViewChange, h uint64) (msgList map[uint64]string)`传递的参数是相同的，但是生成的`msgList`却不相同：
+
 signer2:(非主节点)
 ```
-2017/11/13 16:22:41 Replica 1 received new-view 3
-2017/11/13 16:22:41 ---recvNewView() msgList:{nv.vset:[0xc43905f3b0 0xc43905f440 0xc43905f4d0]}
-......
-2017/11/13 16:22:41 ---processNewView() msgList:{nv.vset:[0xc43905f3b0 0xc43905f440 0xc43905f4d0],cp.sequenceNumber:0}
-2017/11/13 16:22:41 Replica 1 failed to verify new-view Xset: computed [0xc4390a36a0 0xc4390a36c0 0xc4390a36e0 0xc4390a3700 0xc4390a3720 0xc4390a3740 0xc4390a3760 0xc4390a3780 0xc4390a37a0 0xc4390a37c0 0xc4390a37e0 0xc4390a3800 0xc4390a3820 0xc4390a3840 0xc4390a3860 0xc4390a3880 0xc4390a38a0 0xc4390a38c0 0xc4390a38e0 0xc4390a3900], received [0xc4390a2d00 0xc4390a2d20 0xc4390a2d40 0xc4390a2d60 0xc4390a2da0 0xc4390a2dc0 0xc4390a2e00 0xc4390a2e20 0xc4390a2e40 0xc4390a2e80 0xc4390a2ea0 0xc4390a2ec0 0xc4390a2ee0 0xc4390a2f20 0xc4390a2f40 0xc4390a2f60 0xc4390a2f80 0xc4390a2fa0 0xc4390a2fc0 0xc4390a3000]
+2017/11/13 17:29:39 Replica 1 received new-view 3
+2017/11/13 17:29:39 ---recvNewView() msgList:{nv.vset:[0xc43462cd80 0xc43462ce10 0xc43462cea0]}
+2017/11/13 17:29:39 receive new-view, v:3, X:[0xc422099460 0xc422099480 0xc4220994a0 0xc4220994c0 0xc422099500 0xc422099520 0xc422099560 0xc422099580 0xc4220995a0 0xc4220995e0 0xc422099600 0xc422099620 0xc422099640 0xc422099680 0xc4220996a0 0xc4220996c0 0xc4220996e0 0xc422099700 0xc422099720 0xc422099760]
+.....
+2017/11/13 17:29:39 ---processNewView() msgList:{nv.vset:[0xc43462cd80 0xc43462ce10 0xc43462cea0],cp.sequenceNumber:0}
+2017/11/13 17:29:39 Replica 1 failed to verify new-view Xset: computed [0xc4220ae020 0xc4220ae060 0xc4220ae080 0xc4220ae0a0 0xc4220ae0c0 0xc4220ae0e0 0xc4220ae120 0xc4220ae140 0xc4220ae160 0xc4220ae180 0xc4220ae1a0 0xc4220ae1e0 0xc4220ae200 0xc4220ae220 0xc4220ae240 0xc4220ae260 0xc4220ae280 0xc4220ae2a0 0xc4220ae2c0 0xc4220ae2e0], received [0xc422099460 0xc422099480 0xc4220994a0 0xc4220994c0 0xc422099500 0xc422099520 0xc422099560 0xc422099580 0xc4220995a0 0xc4220995e0 0xc422099600 0xc422099620 0xc422099640 0xc422099680 0xc4220996a0 0xc4220996c0 0xc4220996e0 0xc422099700 0xc422099720 0xc422099760]
 
 ```
 signer4：（主节点）
@@ -107,4 +109,5 @@ signer4：（主节点）
 2017/11/13 16:22:41 ---processNewView() msgList:{nv.vset:[0xc437ec6090 0xc437e98480 0xc437ec6990],cp.sequenceNumber:0}
 2017/11/13 16:22:41 Replica 3 failed to verify new-view Xset: computed [0xc437efc9a0 0xc437efc9c0 0xc437efc9e0 0xc437efca00 0xc437efca20 0xc437efca40 0xc437efca60 0xc437efca80 0xc437efcaa0 0xc437efcac0 0xc437efcae0 0xc437efcb00 0xc437efcb20 0xc437efcb40 0xc437efcb60 0xc437efcb80 0xc437efcba0 0xc437efcbc0 0xc437efcbe0 0xc437efcc00], received [0xc437efc5e0 0xc437efc600 0xc437efc620 0xc437efc640 0xc437efc660 0xc437efc680 0xc437efc6a0 0xc437efc6c0 0xc437efc6e0 0xc437efc700 0xc437efc720 0xc437efc740 0xc437efc760 0xc437efc780 0xc437efc7a0 0xc437efc7c0 0xc437efc7e0 0xc437efc800 0xc437efc820 0xc437efc840]
 ```
+但是对于同一节点来说，发送或接收到的`xset`与处理时的`xset`是相同的。
 * 解决问题的方法：还未解决。
