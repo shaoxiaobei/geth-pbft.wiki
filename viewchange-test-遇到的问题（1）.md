@@ -86,7 +86,8 @@ instance.blockStore = make(map[string]*types.Block) ////--xiaobei 11.9
 Replica 1 failed to verify new-view Xset: computed [0xc42179c300 0xc42179c320 0xc42179c340 0xc42179c360 0xc42179c380 0xc42179c3e0 0xc42179c420 0xc42179c440 0xc42179c460 0xc42179c4a0 0xc42179c4c0 0xc42179c500 0xc42179c520 0xc42179c560 0xc42179c580 0xc42179c5a0 0xc42179c5c0 0xc42179c5e0 0xc42179c600 0xc42179c620], received [0xc421785ee0 0xc421785f00 0xc421785f20 0xc421785f40 0xc421785f80 0xc421785fc0 0xc421792000 0xc421792020 0xc421792060 0xc4217920e0 0xc421792100 0xc421792120 0xc421792140 0xc421792180 0xc4217921a0 0xc4217921c0 0xc4217921e0 0xc421792200 0xc421792220 0xc421792260]
 ```
 进而不断的触发`viewchange`。
-* 出现错误的原因：~看了一下`Xset`没有在数据库中进行存储，所以猜想是这个原因导致每次重启之后报错。~当收到一个`quorum`的`viewchange`消息，处理`NewView`的时候：
+* 出现错误的原因：~看了一下`Xset`没有在数据库中进行存储，所以猜想是这个原因导致每次重启之后报错。~
+当收到一个`quorum`的`viewchange`消息，处理`NewView`的时候：
 1. 如果节点是主节点：触发`func (instance *pbftCore) sendNewView() events.Event`
 2. 如果节点是非主节点：触发`func (instance *pbftCore) recvNewView(nv *types.NewView) events.Event`
 两个函数都会最终触发`func (instance *pbftCore) processNewView() events.Event`。奇怪的是在同一个节点当中，无论是主节点还是非主节点，在调用`msgList := instance.assignSequenceNumbers(vset, cp.SequenceNumber) `生成`msgList`的时候，`processNewView()`与`sendNewView()/recvNewView(nv *types.NewView)`里调用`func (instance *pbftCore) assignSequenceNumbers(vset []*types.ViewChange, h uint64) (msgList map[uint64]string)`传递的参数是相同的，但是生成的`msgList`却不相同：
