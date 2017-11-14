@@ -139,4 +139,16 @@ xset[0]={Seq:6,Hash:efbfbdefbfbd293cefbfbd09efbfbd6d0e3a703fefbfbdefbfbd39efbfbd
 ```
 2017/11/14 15:59:09 sendNewView xset[0]={Seq:1,Hash:db3b8fbe2be02696f8d0cbf33f5b127800961ef6822aa8540cd0fcc967ff273c}
 ```
-* 解决问题的方法：还未解决。
+* 解决问题的方法：在`processNewView()`里面初始化一个数组`msglist2`，与`msglist`类型相同。当收到的`NewView`里的`Xset`与新生成的`msgList`里的`seq`相同时，就执行`msglist2[i] = msglist[j]`,这样就能保证新生成的`msgList`与`nv.Xset`相同数组下标对应的`seq`相同：
+```
+        l := len(msgList)
+	msglist2 := make([]*types.XSet, l)
+	for i := 0; i < l; i++ {
+		for j := 0; j < l; j++ {
+			if nv.Xset[i].Seq == msglist[j].Seq {
+				msglist2[i] = msglist[j]
+				break
+			}
+		}
+	}
+```
