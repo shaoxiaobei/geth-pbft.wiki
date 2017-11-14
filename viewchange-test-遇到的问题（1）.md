@@ -111,4 +111,32 @@ signer4：（主节点）
 2017/11/13 16:22:41 Replica 3 failed to verify new-view Xset: computed [0xc437efc9a0 0xc437efc9c0 0xc437efc9e0 0xc437efca00 0xc437efca20 0xc437efca40 0xc437efca60 0xc437efca80 0xc437efcaa0 0xc437efcac0 0xc437efcae0 0xc437efcb00 0xc437efcb20 0xc437efcb40 0xc437efcb60 0xc437efcb80 0xc437efcba0 0xc437efcbc0 0xc437efcbe0 0xc437efcc00], received [0xc437efc5e0 0xc437efc600 0xc437efc620 0xc437efc640 0xc437efc660 0xc437efc680 0xc437efc6a0 0xc437efc6c0 0xc437efc6e0 0xc437efc700 0xc437efc720 0xc437efc740 0xc437efc760 0xc437efc780 0xc437efc7a0 0xc437efc7c0 0xc437efc7e0 0xc437efc800 0xc437efc820 0xc437efc840]
 ```
 但是对于同一节点来说，发送或接收到的`xset`与处理时的`xset`是相同的。
+
+在`func (instance *pbftCore) sendNewView() events.Event`和`func (instance *pbftCore) processNewView() events.Event`里都加入了两个循环：
+```
+        msgList := instance.assignSequenceNumbers(nv.Vset, cp.SequenceNumber)
+        ......
+	msglist := ConvertMapToStruct(msgList) ////--xiaobei 11.9
+	......
+	for key, value := range msgList { ////--xiaobei 11.14
+		logger.Infof("processNewView msgList[%d]=%x", key, value)
+	}
+	for key2, value2 := range msglist { ////--xiaobei 11.14
+		logger.Infof("processNewView xset[%d]={Seq:%d,Hash:%x}", key2, value2.Seq, value2.Hash)
+	}
+```
+分别查看经过`func (instance *pbftCore) assignSequenceNumbers(vset []*types.ViewChange, h uint64) (msgList map[uint64]string) `和`func ConvertMapToStruct(msgList map[uint64]string) []*types.XSet`之后，`msgList`的值是否发生变化，结果发现能够正确进行转换，没有发生变化。接着比较了`sendNewView()`和`processNewView()`里的`xset[]`,发现二者相同下标对应的值却不同，比如：
+
+`sendNewView()`:
+```
+xset[9]={Seq:6,Hash:efbfbdefbfbd293cefbfbd09efbfbd6d0e3a703fefbfbdefbfbd39efbfbd114aefbfbd28efbfbdefbfbd7218efbfbdefbfbd6defbfbd1defbfbdefbfbdefbfbd}
+```
+`processNewView()`:
+```
+xset[0]={Seq:6,Hash:efbfbdefbfbd293cefbfbd09efbfbd6d0e3a703fefbfbdefbfbd39efbfbd114aefbfbd28efbfbdefbfbd7218efbfbdefbfbd6defbfbd1defbfbdefbfbdefbfbd}
+```
+两个函数里面`seq:6`对应的`xset[]`的下标一个是0，一个是9。在第一次进行`viewchange`的时候能够正确进行是因为当时`xset`里面只有一个值：
+```
+2017/11/14 15:59:09 sendNewView xset[0]={Seq:1,Hash:db3b8fbe2be02696f8d0cbf33f5b127800961ef6822aa8540cd0fcc967ff273c}
+```
 * 解决问题的方法：还未解决。
