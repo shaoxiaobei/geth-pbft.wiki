@@ -32,5 +32,15 @@ if _, ok := instance.blockStore[string(preprep.BlockHash)]; !ok && string(prepre
 		......
 	}
 ```
-如果区块不在`blockstore`里就把它存到`blockstore`里。这样，每进行一次共识，都会将`block`存储到`blockstore`里，同时关于`block`的信息也都存储到了`pset`、`qset`里。当关闭`geth-pbtf`，重新启动时，`pset`、`qset`里存储的区块信息仍在，但是`blockstore`里存储的区块信息清空了？
+如果区块不在`blockstore`里就把它存到`blockstore`里。这样，每进行一次共识，都会将`block`存储到`blockstore`里，同时关于`block`的信息也都存储到了`pset`、`qset`里。当关闭`geth-pbtf`，重新启动时，`pset`、`qset`里存储的区块信息仍在，但是`blockstore`里存储的区块信息清空了：
+
+第一次启动`geth-pbft`：
+```
+2017/11/15 20:31:30 Replica 1 restored state: view: 0, seqNo: 0, pset: 0, qset: 0, blockStore: 0, chkpts: 1 h: 0
+```
+第二次启动`geth-pbft`:
+```
+2017/11/15 21:14:03 Replica 1 restored state: view: 1, seqNo: 10, pset: 5, qset: 10, blockStore: 1, chkpts: 1 h: 0
+```
+由上述信息可见，区块都已经挖到第10个了，在`blockstore`里却只存储了一个区块。因此推断出现上述错误的原因是`blockStore`存储问题。
 * 解决问题的方法：首先改一下输出格式，把`%s`换成`%x`。
