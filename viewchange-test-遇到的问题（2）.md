@@ -70,4 +70,16 @@ INFO [11-16|09:49:30] Replica storing block in outstanding block store Replica(P
 >此时`blockstore`的长度只有5是因为期间发生了`viewchange`,在`view0`时存储了一个区块，当`viewchange`成功之后，就会清空`blockstore`里的信息。
 
 由此可见，区块的存储不存在问题，问题出在重新启动`geth-pbtf`时`blockstore`的恢复重建上。
+
+在状态重建函数`func (instance *pbftCore) restoreState()`增加输出语句进行调试，发现：
+```
+2017/11/16 10:57:07 reqBlockesPacked's length is 6
+2017/11/16 10:57:07 restore blockstore digest is 1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347
+2017/11/16 10:57:07 restore blockstore digest is 1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347
+2017/11/16 10:57:07 restore blockstore digest is 1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347
+2017/11/16 10:57:07 restore blockstore digest is 1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347
+2017/11/16 10:57:07 restore blockstore digest is 1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347
+2017/11/16 10:57:07 restore blockstore digest is 1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347
+```
+恢复出的`blockstore`的`digest`都是相同的，但是长度是对的，这也是恢复出的`blockStore`长度为1的原因。
 * 解决问题的方法：首先改一下输出格式，把`%s`换成`%x`。
