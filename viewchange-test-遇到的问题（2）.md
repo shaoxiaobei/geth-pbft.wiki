@@ -42,5 +42,33 @@ if _, ok := instance.blockStore[string(preprep.BlockHash)]; !ok && string(prepre
 ```
 2017/11/15 21:14:03 Replica 1 restored state: view: 1, seqNo: 10, pset: 5, qset: 10, blockStore: 1, chkpts: 1 h: 0
 ```
-由上述信息可见，区块都已经挖到第10个了，在`blockstore`里却只存储了一个区块。因此推断出现上述错误的原因是`blockStore`存储问题。
+由上述信息可见，区块都已经挖到第10个了，在`blockstore`里却只存储了一个区块。~因此推断出现上述错误的原因是`blockStore`存储问题。~
+
+接收到区块的存储是在`func (instance *pbftCore) recvPrePrepare(preprep *types.PrePrepare) error`里，在存储后增加了一个输出，输出当前在`blockstore`里存储的区块的`digest`：
+```
+                for key := range instance.blockStore { ////--xiaobei 11.16
+			logger.Infof("blockstore digest is %x", key)
+		}
+```
+经输出结果发现，在每一个`view`下，区块的存储是没有任何问题的：
+```
+2017/11/16 09:48:00 Replica 2 received pre-prepare from replica 0 for view=0/seqNo=1
+INFO [11-16|09:48:00] Replica storing block in outstanding block store Replica(PeerID)=2 hash=fe77dc…554253
+2017/11/16 09:48:00 blockstore digest is fe77dc4b817bd2be04a373d231261e05a5bc737847b1242e7c9d919b49554253
+```
+当挖到第6个块时：
+```
+2017/11/16 09:49:30 Replica 2 received pre-prepare from replica 1 for view=1/seqNo=6
+INFO [11-16|09:49:30] Replica storing block in outstanding block store Replica(PeerID)=2 hash=fd549e…6ff0f3
+......
+2017/11/16 09:49:30 blockstore digest is fd549e8a0fe954e268f41dc263f0e7295ed71687dd8b8c6358aff976576ff0f3
+2017/11/16 09:49:30 blockstore digest is 944db88485614f2417678ca5ce79769975fc4a28a4271033ab99e37d4f47972a
+2017/11/16 09:49:30 blockstore digest is a24e71c8a348b9e9f410f10952ee4643de0fe5444ff8842403566bf5aec6eaf7
+2017/11/16 09:49:30 blockstore digest is e36111de4b9e0ed3b4c7fa24994332151d2a9db9a046f4b429c9cb123954793e
+2017/11/16 09:49:30 blockstore digest is 480fdabed83d8bc39fee8d9bc22b09c519213ff61f05187085f778a466e77116
+
+```
+>此时`blockstore`的长度只有5是因为期间发生了`viewchange`,在`view0`时存储了一个区块，当`viewchange`成功之后，就会清空`blockstore`里的信息。
+
+由此可见，区块的存储不存在问题，问题出在重新启动`geth-pbtf`时`blockstore`的恢复重建上。
 * 解决问题的方法：首先改一下输出格式，把`%s`换成`%x`。
