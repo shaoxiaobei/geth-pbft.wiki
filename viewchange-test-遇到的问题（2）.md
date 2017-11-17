@@ -49,7 +49,7 @@ if _, ok := instance.blockStore[string(preprep.BlockHash)]; !ok && string(prepre
 			logger.Infof("blockstore digest is %x", key)
 		}
 ```
-经输出结果发现，在每一个`view`下，区块的存储是没有任何问题的：
+经输出结果发现，在每一个`view`下，`blockstore`里区块的存储是没有任何问题的：
 ```
 2017/11/16 09:48:00 Replica 2 received pre-prepare from replica 0 for view=0/seqNo=1
 INFO [11-16|09:48:00] Replica storing block in outstanding block store Replica(PeerID)=2 hash=fe77dc…554253
@@ -69,7 +69,7 @@ INFO [11-16|09:49:30] Replica storing block in outstanding block store Replica(P
 ```
 >此时`blockstore`的长度只有5是因为期间发生了`viewchange`,在`view0`时存储了一个区块，当`viewchange`成功之后，就会清空`blockstore`里的信息。
 
-由此可见，区块的存储不存在问题，问题出在重新启动`geth-pbtf`时`blockstore`的恢复重建上。
+由此可见，`blockstore`里区块的存储不存在问题，~问题出在重新启动`geth-pbtf`时`blockstore`的恢复重建上~。
 
 在状态重建函数`func (instance *pbftCore) restoreState()`增加输出语句进行调试，发现：
 ```
