@@ -113,4 +113,64 @@ Header(cbd320d43c9466d7a167a87e62393774c7248de32f7fe49acd50eb8744eccf9d):
 2017/11/17 11:55:17 reqBlockPacked is 7b2252656365697665644174223a22303030312d30312d30315430303a30303a30305a222c22526563656976656446726f6d223a6e756c6c7d
 
 ```
-* 解决问题的方法：首先改一下输出格式，把`%s`换成`%x`。
+经查找资料发现，`reqBock`的结构问题使`block`序列化成`JSON`格式失败，按照下面的方法解决完`block`的存储问题后，发现最开始提示的问题还是没有解决，`pset`、`qset`里存储的区块的`digest`和`blockstore`里存储的不一样。
+```
+2017/11/20 19:49:56 pset--block digest is efbfbdefbfbdefbfbd432aefbfbd546eefbfbdefbfbdefbfbdc2a96c28efbfbdefbfbd23efbfbd53efbfbd1355efbfbd725b7202efbfbdefbfbd06efbfbd
+...
+2017/11/20 19:49:56 pset--block digest is efbfbd1f3cefbfbd21694d6d6aefbfbdefbfbdefbfbdd0830cefbfbdefbfbdefbfbd6a6b0b35efbfbddaab3cefbfbd5fefbfbdefbfbdefbfbdefbfbd
+2017/11/20 19:49:56 pset--block digest is 0f0623efbfbdefbfbd5928216defbfbd761c137fefbfbd64efbfbd53efbfbd68efbfbd4cefbfbd04112305efbfbdefbfbd080236
+2017/11/20 19:49:56 qset--block digest is 265e2c3aefbfbdefbfbd3f0132efbfbddb87efbfbdefbfbdefbfbd6a4479efbfbd191a0aefbfbd68efbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbd34
+2017/11/20 19:49:56 qset--block digest is 60193d16efbfbd3a19efbfbd36efbfbdefbfbdefbfbdefbfbdefbfbd280befbfbd6befbfbd06efbfbdefbfbd4cefbfbd5a1311efbfbdefbfbdefbfbd6276
+2017/11/20 19:49:56 qset--block digest is efbfbd1f3cefbfbd21694d6d6aefbfbdefbfbdefbfbdd0830cefbfbdefbfbdefbfbd6a6b0b35efbfbddaab3cefbfbd5fefbfbdefbfbdefbfbdefbfbd
+2017/11/20 19:49:56 qset--block digest is efbfbd22efbfbdefbfbd1a7812efbfbdefbfbd790a2e49efbfbdefbfbd7f286008426a02efbfbdefbfbdefbfbd30efbfbd2205efbfbdefbfbdefbfbd
+2017/11/20 19:49:56 qset--block digest is efbfbdefbfbdefbfbd432aefbfbd546eefbfbdefbfbdefbfbdc2a96c28efbfbdefbfbd23efbfbd53efbfbd1355efbfbd725b7202efbfbdefbfbd06efbfbd
+...
+2017/11/20 19:49:56 reqBlockesPacked's length is 10
+2017/11/20 19:49:56 restore blockstore digest is 0f0623b5f55928216db7761c137fd764b453ed68e44ca104112305a790080236
+2017/11/20 19:49:56 restore blockstore digest is 265e2c3ae9c33f0132d9db878d92e66a4479cc191a0a80689bacbba4adf2af34
+2017/11/20 19:49:56 restore blockstore digest is 2ed126b8eb16f23153fcd8c843d7ddaec6a25d5d4e6969bcea03b5dfdfea5782
+2017/11/20 19:49:56 restore blockstore digest is b722bfd81a7812f1e5790a2e49b69b7f286008426a02f29b993092220594acb6
+2017/11/20 19:49:56 restore blockstore digest is c69b3a68493d0b9bf2c64490051084db253ba00ce5a7bd70600a97fb202d1693
+...
+
+```
+* 解决问题的方法：
+1. 首先改一下输出格式，把`%s`换成`%x`。
+2. 解决`blockstore`存储问题: 经查阅资料后发现，当把结构体会转化为JSON对象的时候，只有结构体里边以大写字母开头的可被导出的字段才会被转化输出。在语句`reqBlockPacked, err := json.Marshal(reqBock)`里，`reqBock`的类型为`Block`类型，将`Block`内的成员变量的首字母改为大写：
+```
+type Block struct { ////change for json.Marshal()--xiaobei 11.17
+	// header       *Header
+	// uncles       []*Header
+	// transactions Transactions
+
+	// // caches
+	// hash atomic.Value
+	// size atomic.Value
+
+	// // Td is used by package core to store the total difficulty
+	// // of the chain up to and including the block.
+	// td *big.Int
+
+	Hheader       *Header
+	Uuncles       []*Header
+	Ttransactions Transactions
+
+	// caches
+	Hhash atomic.Value
+	Ssize atomic.Value
+
+	// Td is used by package core to store the total difficulty
+	// of the chain up to and including the block.
+	Ttd *big.Int
+
+	// These fields are used by package eth to track
+	// inter-peer block relay.
+	ReceivedAt   time.Time
+	ReceivedFrom interface{}
+}
+```
+经修改后，`block`能够正确存储进`blockstore`里，每次重新启动后，`blockstore`的长度也是正确的：
+```
+2017/11/20 19:49:56 Replica 0 restored state: view: 1, seqNo: 9, pset: 8, qset: 9, blockStore: 10, chkpts: 1 h: 0
+```
+3. 
