@@ -20,5 +20,7 @@
 [viewchange test-遇到的问题（1）](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange-test-%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%881%EF%BC%89)
 
 [viewchange test-遇到的问题（2）](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange-test-%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%882%EF%BC%89)
+
+[viewchange test-遇到的问题（3）](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange-test-%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%883%EF%BC%89)
 ## 操作步骤
 [操作步骤](https://github.com/shaoxiaobei/geth-pbft/wiki/%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4)
