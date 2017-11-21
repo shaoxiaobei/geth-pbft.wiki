@@ -134,6 +134,7 @@ Header(cbd320d43c9466d7a167a87e62393774c7248de32f7fe49acd50eb8744eccf9d):
 ...
 
 ```
+经过`debug`发现，问题出在`raw, err := json.Marshal(&types.PQset{Set: set})`这条语句上，`set`里的`viewchange`里的`BlockHash`不能正确转换成`json`格式，转换后的`BlockHash`与转换前的`BlockHash`对应不上。
 * 解决问题的方法：
 1. 首先改一下输出格式，把`%s`换成`%x`。
 2. 解决`blockstore`存储问题: 经查阅资料后发现，当把结构体会转化为JSON对象的时候，只有结构体里边以大写字母开头的可被导出的字段才会被转化输出。在语句`reqBlockPacked, err := json.Marshal(reqBock)`里，`reqBock`的类型为`Block`类型，将`Block`内的成员变量的首字母改为大写：
@@ -173,4 +174,6 @@ type Block struct { ////change for json.Marshal()--xiaobei 11.17
 ```
 2017/11/20 19:49:56 Replica 0 restored state: view: 1, seqNo: 9, pset: 8, qset: 9, blockStore: 10, chkpts: 1 h: 0
 ```
-3. 
+3. 解决`pset`、`qset`中`digest`存储错误的问题：将`viewchange`结构体里的`BlockHash`由`string`类型变为`common.hash`的类型，此次更改还会涉及到其他地方的关于格式的修改，在这不做赘述，详情参见代码 。
+
+解决完以上问题之后，最初的报错最终解决。
