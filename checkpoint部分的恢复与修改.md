@@ -22,7 +22,7 @@ case execDoneEvent:
 
 2.1、恢复了`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`，在这个函数进行判断：
 * 如果`checkpoint.seqNo`小于本节点的高水位把它从`instance.hChkpts`中删除，并`return false`。该字典存储那些高于本节点的高水位的`seqNo`,key是`ReplicaId`,value是`seqNo`。否则`return true`。
-* 如果`checkpoint.seqNo`大于本届点的高水位，并且`instance.hChkpts`中存储的高于本节点高水位的`checkpoint.seqNo`的个数小于f+1个，则把他放入`instance.hChkpts`并`return false`。如果`instance.hChkpts`中存储的高于本节点高水位的`checkpoint.seqNo`的个数大于f+1个，那么该checkpoint将永远达不到stable的状态，因为3f+1-（f+1）=2f<(2f+1)。在这种情况下，我们将从`instance.blockStore`里清空所有已处理的block，从`instance.outstandingBlocks`里清空所有等待处理的block，重新设置高低水位，重新设置checkpoint，并`return true`。在状态重置的过程中恢复了`func (instance *pbftCore) invalidateState`、`func (instance *pbftCore) moveWatermarks(n uint64)`等函数。
+* 如果`checkpoint.seqNo`大于本届点的高水位，并且`instance.hChkpts`中存储的高于本节点高水位的`checkpoint.seqNo`的个数小于f+1个，则把他放入`instance.hChkpts`并`return false`。如果`instance.hChkpts`中存储的高于本节点高水位的`checkpoint.seqNo`的个数大于f+1个，意味着在同一时刻该节点是收集不够`2f+1`条针对该`seqNo`的`checkpoint`消息的，那么该checkpoint将永远达不到stable的状态，因为3f+1-（f+1）=2f<(2f+1)。在这种情况下，我们将从`instance.blockStore`里清空所有已处理的block，从`instance.outstandingBlocks`里清空所有等待处理的block，重新设置高低水位，重新设置checkpoint，并`return true`。在状态重置的过程中恢复了`func (instance *pbftCore) invalidateState`、`func (instance *pbftCore) moveWatermarks(n uint64)`等函数。
 
 2.1.1、 在`func (instance *pbftCore) weakCheckpointSetOutOfRange(chkpt *types.Checkpoint) bool`调用`func (instance *pbftCore) moveWatermarks(n uint64)`，恢复该函数。该函数重新设置了低水位，清空了`certStore`、`checkpointStore`、`pset`、`qset`、`chkpts`里seqNo低于低水位的block的信息。
 
