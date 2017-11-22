@@ -137,7 +137,7 @@ Header(cbd320d43c9466d7a167a87e62393774c7248de32f7fe49acd50eb8744eccf9d):
 经过`debug`发现，问题出在`raw, err := json.Marshal(&types.PQset{Set: set})`这条语句上，`set`里的`viewchange`里的`BlockHash`不能正确转换成`json`格式，转换后的`BlockHash`与转换前的`BlockHash`对应不上。
 * 解决问题的方法：
 1. 首先改一下输出格式，把`%s`换成`%x`。
-2. 解决`blockstore`存储问题: 经查阅资料后发现，当把结构体会转化为JSON对象的时候，只有结构体里边以大写字母开头的可被导出的字段才会被转化输出。在语句`reqBlockPacked, err := json.Marshal(reqBock)`里，`reqBock`的类型为`Block`类型，将`Block`内的成员变量的首字母改为大写：
+2. 解决`blockstore`存储问题: 经查阅资料后发现，当把结构体会转化为JSON对象的时候，只有结构体里边以大写字母开头的可被导出的字段才会被转化输出。~在语句`reqBlockPacked, err := json.Marshal(reqBock)`里，`reqBock`的类型为`Block`类型，将`Block`内的成员变量的首字母改为大写：~
 ```
 type Block struct { ////change for json.Marshal()--xiaobei 11.17
 	// header       *Header
@@ -168,6 +168,29 @@ type Block struct { ////change for json.Marshal()--xiaobei 11.17
 	// inter-peer block relay.
 	ReceivedAt   time.Time
 	ReceivedFrom interface{}
+}
+```
+在`types`下新建文件`gen_block_json.go`，在该文件里定义的两个函数能够实现将`Block`转换成能够进行`json`编码的`Block`，并在`func (instance *pbftCore) persistRequestBlock(digest string)`和`func (instance *pbftCore) restoreState() `里面调用这两个函数。
+```
+//=> overwrite persistRequestBlock. --Agzs
+func (instance *pbftCore) persistRequestBlock(digest string) {
+	...
+	reqBlockPacked, err := reqBock.MarshalJSON() ////--xiaobei 11.22
+	...
+}
+func (instance *pbftCore) restoreState() {
+	...
+	if err == nil {
+		for k, v := range reqBlockesPacked {
+			reqBlock := &types.Block{} //=>RequestBatch -> BLock. --Agzs
+			//err = json.Unmarshal(v, reqBlock)
+			err = reqBlock.UnmarshalJSON(v) ////--xiaobei 11.22
+		        ...
+		}
+	} else {
+		....	}
+
+
 }
 ```
 经修改后，`block`能够正确存储进`blockstore`里，每次重新启动后，`blockstore`的长度也是正确的：
