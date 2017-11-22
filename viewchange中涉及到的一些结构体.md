@@ -1,4 +1,5 @@
 1、当当前执行区块的`seqNo`为`checkpoint`周期（即`pbftcore.K`）的整数倍的时候，就初始化`checkpoint`的信息。
+
 2、当接受到一个`block`发送`preprepare`消息的时候，都将会将给该`block`分配的`seqNo+1`。`seqNo`默认是从0开始的。如果发生了`viewchange`且当前的`nv.Xset`里有给`block`重新分配的序号，那么`seqNo`就等于`nv.Xset`里存的`seqNo`的最大值；如果`nv.Xset`里为空，那么`seqNo`就等于当前结点的低水位。
 # 数据清空
 1、何时清空`blockstore`?
@@ -7,3 +8,7 @@
 2、何时清空`pset`、`qset`?
 
 3、何时清空`certstore`?
+
+4、`pset`、`qset`能不能每当一个`block`记录到区块链上，就清空一次`pset`、`qset`？能不能不用`pset`、`qset`了？
+
+不能。如果一个`block`处于`committed`状态后，就把它从`pset`、`qset`里删除。假如再此时停止了挖矿，再重新启动节点的时候，`pset`、`qset`为空，那么在`restoreState()`的时候就不能从`pset`、`qset`里面获得最新的关于`view`和`seqNo`的信息，结果导致`seqNo`、`view`又从0开始。在`fabric`里面，除了第一次启动节点时会出现`pset`、`qset`为空的情况，在接下来的启动中不会出现`pset`、`qset`为空的情况，因为在进行`movewatermarks(n)`的时候，低水位的值计算是小于n的，也就是说`pset`、`qset`里面只会删除一部分关于`request`的信息，不会全删完。
