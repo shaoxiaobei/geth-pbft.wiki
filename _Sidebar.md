@@ -4,11 +4,8 @@
 
 [geth-pbft消息传递机制](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft%E6%B6%88%E6%81%AF%E4%BC%A0%E9%80%92%E6%9C%BA%E5%88%B6)
 
-[checkpoint部分的恢复与修改](https://github.com/shaoxiaobei/geth-pbft/wiki/checkpoint%E9%83%A8%E5%88%86%E7%9A%84%E6%81%A2%E5%A4%8D%E4%B8%8E%E4%BF%AE%E6%94%B9)
 
 [git merge](https://github.com/Agzs/geth-pbft-study/wiki/git-merge)
-
-[stateUpdateEvent、stateUpdatedEvent的接收和处理](https://github.com/shaoxiaobei/geth-pbft/wiki/stateUpdateEvent%E3%80%81stateUpdatedEvent%E7%9A%84%E6%8E%A5%E6%94%B6%E5%92%8C%E5%A4%84%E7%90%86)
 
 ## test
 [mine test-遇到的问题（1）](https://github.com/shaoxiaobei/geth-pbft/wiki/%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%881%EF%BC%89)
@@ -24,3 +21,7 @@
 [viewchange test-遇到的问题（3）](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange-test-%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%883%EF%BC%89)
 ## 操作步骤
 [操作步骤](https://github.com/shaoxiaobei/geth-pbft/wiki/%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4)
+## view-change部分代码理解
+[checkpoint部分的恢复与修改](https://github.com/shaoxiaobei/geth-pbft/wiki/checkpoint%E9%83%A8%E5%88%86%E7%9A%84%E6%81%A2%E5%A4%8D%E4%B8%8E%E4%BF%AE%E6%94%B9)
+
+[stateUpdateEvent、stateUpdatedEvent的接收和处理](https://github.com/shaoxiaobei/geth-pbft/wiki/stateUpdateEvent%E3%80%81stateUpdatedEvent%E7%9A%84%E6%8E%A5%E6%94%B6%E5%92%8C%E5%A4%84%E7%90%86)
