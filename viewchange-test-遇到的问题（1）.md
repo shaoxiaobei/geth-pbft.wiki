@@ -1,4 +1,4 @@
-> 触发`viewchange`的方法：修改配置文件`config.yaml`里`request`的时间为0.00003s，这个参数代表的是一个请求（`block`或者是收到的`preprepare`消息等）从接收到一直到处于`committed`状态所需要的时间。如果超过这个时间就会触发`viewchange`.
+> 触发`viewchange`的方法：修改配置文件`config.yaml`里`request`的时间为30s，这个参数代表的是一个请求（`block`或者是收到的`preprepare`消息等）从接收到一直到处于`committed`状态所需要的时间，`nullRequest`的时间必须比`request`的时间长，所以定义为40s.`viewchange`的时间定义为20s，这个时间如果定义太短的话，一次`viewchange`没有结束就会触发下一次的`viewchange`。开始挖矿以后，把主节点挖矿停掉，其他节点接收不到`preprepare`消息，就会触发`viewchange`.触发`viewchange`后再将主节点重新开启挖矿即可。
 
 # 一、
 * 出现的问题：当触发viewchange操作的时候，各个节点会曝出类似于如下错误：
