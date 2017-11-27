@@ -19,4 +19,6 @@
 
 有必要。`RequestBatch1`里面的请求共识达到`committed`状态，只能是说明在该节点上`RequestBatch1`里的请求得到了其他节点的认可，但是其他节点上`RequestBatch1`能否达到`committed`状态还不一定。当节点在一个`checkpoint`上收到`2f+1`条来自其他节点的`checkpoint`的信息的时候，说明`2f+1`个其他节点都完成了该`checkpoint`所在之前请求的共识，此时便可移动高低水位，把`checkpoint`之前的请求从`pset`、`qset`等里删除。
 
-在`geth-pbtf`里面，当发生`viewchange`的时候，我们就没必要对`RequestBatch1`（这里相当于是`Block1`）重新进行共识了，因为一轮共识结束之后，我们就把该区块放在了区块链上了。
+~在`geth-pbtf`里面，当发生`viewchange`的时候，我们就没必要对`RequestBatch1`（这里相当于是`Block1`）重新进行共识了，因为一轮共识结束之后，我们就把该区块放在了区块链上了。~
+
+无论是在`geth-pbtf`里面还是`fabric`里面，一轮共识结束后，都会把`block`（或`RequestBatch`）放在区块链上。
