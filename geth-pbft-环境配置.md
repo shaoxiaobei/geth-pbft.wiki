@@ -44,4 +44,48 @@ $ cd Download
 $ dpkg -i code_xxxxx.deb
 （注：第二行输完code后按tab键就可自动补全）
 ```
-# 五、vscode插件安装
+# 五、安装librocksdb.so.4.1的共享库
+在编译`geth-pbft`的时候会报`找不到 -lrocksdb`的错误，所以需要安装`librocksdb.so.4.1`的共享库:
+
+首先获得`rocksdb`
+```
+$ git clone https://github.com/facebook/rocksdb.git
+```
+切换到4.1.fb分支，编译:
+```
+cd rocksdb
+git checkout 4.1.fb
+make shared_lib
+```
+把`.so`文件拷贝到`/usr/local/lib`目录:
+```
+cp librocksdb.so /usr/local/lib
+cp librocksdb.so.4 /usr/local/lib
+cp librocksdb.so.4.1 /usr/local/lib
+cp librocksdb.so.4.1.0 /usr/local/lib
+```
+共享库文件安装到了/usr/local/lib(很多开源的共享库都会安装到该目录下)或其它"非/lib或/usr/lib"目录下, 那么在执行ldconfig命令前, 还要把新共享库目录加入到共享库配置文件/etc/ld.so.conf中, 如下:
+```
+sudo cat /etc/ld.so.conf
+sudo echo "/usr/local/lib" >> /etc/ld.so.con
+```
+运行`ldconfig`:
+```
+sudo ldconfig
+```
+可能会提示`/sbin/ldconfig.real: /usr/local/lib/librocksdb.so.4.1 is not a symbolic link`，但是`geth version`已经可以正常运行了。
+
+执行完之后还是报错：
+```
+/usr/lib/go-1.8/pkg/tool/linux_amd64/link: running gcc failed: exit status 1
+/usr/bin/ld: 找不到 -lz
+/usr/bin/ld: 找不到 -lbz2
+/usr/bin/ld: 找不到 -lsnappy
+
+```
+这表示找不到库文件，系统没有安装相应的库，我们把相应的库装上即可.找不到`-lxxxx`就表示系统没有安装`libxxxx`的函式库，解决方法如下：
+```
+sudo apt-get install libsnappy-dev
+sudo apt-get install libz-dev
+sudo apt-get install libsnappy-dev
+```
