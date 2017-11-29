@@ -25,7 +25,7 @@ export PATH=$PATH:$GOPATH/bin
 ```
 go get github.com/derekparker/delve/cmd/dlv
 ```
-
+使用`delve`可以进行`golang`代码的调试。
 > `go`三条指令的区别：
 
 > `go build`：编译出可执行文件
