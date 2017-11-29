@@ -1,0 +1,22 @@
+# 一、安装golang
+```
+$ sudo apt-get update
+```
+在安装`git`的时候会有缺少依赖包的错误，所以先执行以下以下指令安装所有依赖包：
+```
+$ sudo apt --fix-broken install
+```
+安装`git`、`golang`：
+```
+$ sudo apt-get install git
+$ sudo apt-get install golang
+```
+# 二、配置`GOPATH`
+我的`geth-pbft`的工作区间名为`gopath`，放在了`/home`目录下：
+> `go`三条指令的区别：
+
+> `go build`：编译出可执行文件
+
+> `go install`: 编译出可执行文件并把它放入`$GOPATH/bin`目录下
+
+> `go get`:`git clone`+`go install`
