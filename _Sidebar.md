@@ -20,7 +20,8 @@
 
 [状态同步-遇到的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%BF%9B%E8%A1%8C%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5%E6%97%B6%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98)
 ## 操作步骤
-[环境准备]()
+[环境准备](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE)
+
 [操作步骤](https://github.com/shaoxiaobei/geth-pbft/wiki/%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4)
 ## view-change部分代码理解
 [checkpoint部分的恢复与修改](https://github.com/shaoxiaobei/geth-pbft/wiki/checkpoint%E9%83%A8%E5%88%86%E7%9A%84%E6%81%A2%E5%A4%8D%E4%B8%8E%E4%BF%AE%E6%94%B9)
