@@ -21,6 +21,8 @@ export GOPATH=$HOME/gopath
 export PATH=$PATH:$GOPATH/bin
 ```
 我的`geth-pbft`项目的工作区间名为`gopath`，放在了`/home`目录下,`GOPATH`后面跟的是你项目的工作区间。
+
+使文件立即生效：`$ source ~/.profile`
 # 三、安装delve
 ```
 go get github.com/derekparker/delve/cmd/dlv
