@@ -11,7 +11,7 @@ $ sudo apt --fix-broken install
 $ sudo apt-get install git
 $ sudo apt-get install golang
 ```
-# 二、配置`GOPATH`
+# 二、配置GOPATH
 ```
 $ sudo gedit ~/.profile
 ```
