@@ -57,4 +57,5 @@ ubuntu              latest              20c44cd7596f        12 days ago         
 ```
 sudo docker run -i -t ubuntu /bin/bash
 ```
+接下来就按照[环境准备](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE)的步骤来搭建环境即可。
 
