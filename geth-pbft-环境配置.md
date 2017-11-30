@@ -86,6 +86,6 @@ sudo ldconfig
 这表示找不到库文件，系统没有安装相应的库，我们把相应的库装上即可.找不到`-lxxxx`就表示系统没有安装`libxxxx`的函式库，解决方法如下：
 ```
 sudo apt-get install libz-dev
-sudo apt-get install libz2-dev
+sudo apt-get install libbz2-dev
 sudo apt-get install libsnappy-dev
 ```
