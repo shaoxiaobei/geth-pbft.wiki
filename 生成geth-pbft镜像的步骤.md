@@ -1,0 +1,36 @@
+# 主要思路
+生成`geth-pbft`的主要思路是首先下载`ubuntu`的镜像，在该镜像上对`geth-pbft`的运行环境进行配置，然后编写`dockerfile`，把`geth-pbft`这个项目放在`ubuntu`镜像里。
+# 一、docker的安装与配置
+1、安装`docker`
+```
+sudo apt install curl
+curl -fsSL https://get.docker.com/ | sh
+```
+2、设置`docker`加速器
+注册[阿里云容器服务](https://cr.console.aliyun.com/?spm=5176.100239.blogcont29941.12.6JoD8y#/accelerator)，点击左侧的容器镜像服务，按照右侧黑色框里的指令来配置镜像加速器。我的是：
+```
+sudo mkdir -p /etc/docker
+sudo tee /etc/docker/daemon.json <<-'EOF'
+{
+  "registry-mirrors": ["https://ylc3iksr.mirror.aliyuncs.com"]
+}
+EOF
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
+3、修改docker服务配置
+```
+sudo vi /etc/default/docker
+```
+修改`DOCKER_OPTS`:`DOCKER_OPTS="$DOCKER_OPTS -H tcp://0.0.0.0:2375 -H unix:///var/run/docker.sock --api-cors-header='*'"`
+重启`docker`:
+```
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
+4、安装`docker-compose`
+
+Docker-compose是支持通过模板脚本批量创建Docker容器的一个组件。在安装Docker-Compose之前，需要安装Python-pip，运行脚本:
+```
+
+```
