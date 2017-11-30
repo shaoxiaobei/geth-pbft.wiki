@@ -41,3 +41,13 @@ $sudo mv ~/docker-compose /usr/local/bin/docker-compose
 $chmod +x /usr/local/bin/docker-compose
 ```
 # 二、ubuntu镜像下载与环境配置
+`ubuntu`的`Docker`镜像是在[docker hub](https://hub.docker.com/r/hyperledger/)上，直接`pull`下来即可：
+```
+sudo docker pull ubuntu
+```
+运行`docker images`命令，可以看到我们准备好的镜像：
+```
+xiaobei@xiaobei-Inspiron-3668:~$ sudo docker images
+REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+ubuntu              latest              20c44cd7596f        12 days ago         123MB
+```
