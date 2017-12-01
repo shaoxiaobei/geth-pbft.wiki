@@ -59,3 +59,19 @@ sudo docker run -i -t ubuntu /bin/bash
 ```
 接下来就按照[环境准备](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE)的步骤来搭建环境即可。
 
+在设置`GOPATH`的时候要对`/.profile`文件做出更改，由于镜像中没有安装`vim`,所以我们要先安装`vim`,再对文件做出更改：
+```
+apt-get install vim
+```
+3、拷贝项目到容器
+
+容器的环境配好之后，下面将本地的项目拷贝到容器里：
+
+首先获取容器的名称,然后执行指令：
+```
+xiaobei@xiaobei-Inspiron-3668:~$ sudo docker ps
+CONTAINER ID        IMAGE               COMMAND             CREATED             STATUS              PORTS               NAMES
+ad6d7bae6b5d        ubuntu              "/bin/bash"         2 hours ago         Up 2 hours                              vigilant_banach
+xiaobei@xiaobei-Inspiron-3668:~$ sudo docker cp /home/xiaobei/gethpbft vigilant_banach:/root
+```
+
