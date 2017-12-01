@@ -82,7 +82,7 @@ interfaces.go:21:2: cannot find package "context" in any of:
 	/usr/lib/go-1.6/src/context (from $GOROOT)
 	/root/gopath/src/context (from $GOPATH)
 ```
-~说是缺少`context`包，这是因为我们使用`apt-get`命令安装的`go`是`go1.6`版本，而`context`包是在`go1.7`之后的版本里才正式列入官方库中，所以我们要手动更新一下`go`的版本（参考[这里](http://blog.csdn.net/zdyueguanyun/article/details/64904703)的更新步骤）。由于安装包下载时间过长，所以我直接从主机上把`go1.8`替换到了容器里：~
+说是缺少`context`包，这是因为我们使用`apt-get`命令安装的`go`是`go1.6`版本，而`context`包是在`go1.7`之后的版本里才正式列入官方库中，所以我们要手动更新一下`go`的版本（参考[这里](http://blog.csdn.net/zdyueguanyun/article/details/64904703)的更新步骤）。~由于安装包下载时间过长，所以我直接从主机上把`go1.8`替换到了容器里：~
 
 ~为了避免中间过程出错，我先更改了容器里`go`涉及文件夹的名字，避免和`go1.8`的冲突，而不是删除他们~
 ```
@@ -102,4 +102,18 @@ sudo docker cp gofmt vigilant_banach:/usr/bin
 ```
 ~这时候再查看go版本就是1.8了。~
 
+上述方法是不可行的，由于网速太慢，暂不手动升级，这里直接把编译好的可执行文件放到了容器的`geth-pbft`里。
 
+5、新镜像生成
+
+使用`docker commit`命令进行提交即可，`gethpbft/test`是目标镜像仓库和镜像名
+```
+xiaobei@xiaobei-Inspiron-3668:~$ sudo docker commit ad6d7bae6b5d gethpbft/test
+sha256:a77d27a0d4d91925844b31edf941ab5a46ba9dc1648c02e6fc48bab1ce7b859f
+```
+查看新提交的镜像：
+```
+xiaobei@xiaobei-Inspiron-3668:~$ sudo docker images gethpbft/test
+REPOSITORY          TAG                 IMAGE ID            CREATED              SIZE
+gethpbft/test       latest              a77d27a0d4d9        About a minute ago   5.34GB
+```
