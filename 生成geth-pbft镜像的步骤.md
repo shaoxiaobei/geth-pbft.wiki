@@ -74,4 +74,32 @@ CONTAINER ID        IMAGE               COMMAND             CREATED             
 ad6d7bae6b5d        ubuntu              "/bin/bash"         2 hours ago         Up 2 hours                              vigilant_banach
 xiaobei@xiaobei-Inspiron-3668:~$ sudo docker cp /home/xiaobei/gethpbft vigilant_banach:/root
 ```
+4、编译`geth-pbft`
+
+在容器里编译`geth-pbft`时会报错：
+```
+interfaces.go:21:2: cannot find package "context" in any of:
+	/usr/lib/go-1.6/src/context (from $GOROOT)
+	/root/gopath/src/context (from $GOPATH)
+```
+~说是缺少`context`包，这是因为我们使用`apt-get`命令安装的`go`是`go1.6`版本，而`context`包是在`go1.7`之后的版本里才正式列入官方库中，所以我们要手动更新一下`go`的版本（参考[这里](http://blog.csdn.net/zdyueguanyun/article/details/64904703)的更新步骤）。由于安装包下载时间过长，所以我直接从主机上把`go1.8`替换到了容器里：~
+
+~为了避免中间过程出错，我先更改了容器里`go`涉及文件夹的名字，避免和`go1.8`的冲突，而不是删除他们~
+```
+cd /usr/lib
+mv go go1
+mv go-1.6 go1.6
+cd /usr/bin
+mv go go1
+mv gofmt gofmt2
+```
+~然后把主机上的文件拷贝到容器里：~
+```
+sudo docker cp /usr/lib/go vigilant_banach:/usr/lib
+sudo docker cp /usr/lib/go-1.8 vigilant_banach:/usr/lib
+sudo docker cp go vigilant_banach:/usr/bin
+sudo docker cp gofmt vigilant_banach:/usr/bin
+```
+~这时候再查看go版本就是1.8了。~
+
 
