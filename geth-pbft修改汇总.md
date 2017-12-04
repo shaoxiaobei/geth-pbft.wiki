@@ -65,4 +65,86 @@ pm.pbftmanager.Queue() <- &PbftMessage ////--xiaobei 11.2
 
 2、涉及到viewchange的部分
 
+* 在`pbft.go`里的`func sigHash(header *types.Header, viewChange *types.ViewChange) (hash common.Hash)`把`viewChange.Signature`注释掉,解决签名验证失败的问题。
+
+* 在函数`func ConvertMapToStruct(msgList map[uint64]string) []*types.XSet`里面，增加两条语句
+```
+l := len(msgList)
+xset := make([]*types.XSet, l)
+```
+给`xset`分配空间。
+
+* 在`config.yaml`里把`nullrequest`的时间由0变为5s。`nullrequest`对应的时间是`nullRequestTimeout`。当`block`处于`committed`状态或者是触发`stateUpdatedEvent`的时候会通过调用`func (instance *pbftCore) executeOutstanding()`层层调用进而调用`func (instance *pbftCore) startTimerIfOutstandingBlocks()`来触发`nullRequestEvent`。该事件触发后，如果该节点是主节点，会重新发送`preprepare`消息，如果是非主节点，会发送`viewchange`消息。由于在这里循环输出如上语句，所以无论是主节点还是非主节点都无法进行接下来的操作，于是在`func (instance *pbftCore) recvViewChange(vc *types.ViewChange) events.Event`的`if`条件语句里增加了如下语句来触发`nullRequestEvent`:
+```
+if _, ok := instance.viewChangeStore[vcidx{vc.View, vc.ReplicaId}]; ok {
+		logger.Warningf("Replica %d already has a view change message for view %d from replica %d", instance.id, vc.View, vc.ReplicaId)
+		/////////
+		////--xiaobei 11.9
+		if !flag && instance.nullRequestTimeout > 0 {
+			timeout := instance.nullRequestTimeout
+			if instance.primary(instance.view) != instance.id {
+				// we're waiting for the primary to deliver a null request - give it a bit more time
+				timeout += instance.requestTimeout
+			}
+			instance.nullRequestTimer.Reset(timeout, nullRequestEvent{})
+			flag = true
+		}
+		/////////
+		return nil
+	}
+```
+`flag`的作用是使该事件的开启只开启一次。加入后该段语句后，`viewchange`就可以不止主节点触发，防止进入无限循环之中。
+
+* 在`func (instance *pbftCore) processNewView() events.Event`里将`msgList`先进行格式变化，再与`nv.Xset`进行比较，`msglist := ConvertMapToStruct(msgList)`，解决不能正确验证`new view`里的`xset`的问题。
+
+* 在对`viewchangedEvent`进行处理的时候，重新给`instance.blockStore`分配空间，而不是置为空：
+```
+instance.blockStore = make(map[string]*types.Block) ////--xiaobei 11.9
+```
+解决`viewchang`后`signer2`成为了主节点，但是`signer2`不能进行挖矿的问题。
+
+* 在`processNewView()`里面初始化一个数组`msglist2`，与`msglist`类型相同。当收到的`NewView`里的`Xset`与新生成的`msgList`里的`seq`相同时，就执行`msglist2[i] = msglist[j]`,这样就能保证新生成的`msgList`与`nv.Xset`相同数组下标对应的`seq`相同：
+```
+        l := len(msgList)
+	msglist2 := make([]*types.XSet, l)
+	for i := 0; i < l; i++ {
+		for j := 0; j < l; j++ {
+			if nv.Xset[i].Seq == msglist[j].Seq {
+				msglist2[i] = msglist[j]
+				break
+			}
+		}
+	}
+```
+解决把所有的节点都`exit`后再重新开启四个节点进行挖矿的时候，验证`xset`失败，不断触发`viewchange`的问题。
+
+* 解决`blockstore`存储问题: 经查阅资料后发现，当把结构体会转化为JSON对象的时候，只有结构体里边以大写字母开头的可被导出的字段才会被转化输出。在`types`下新建文件`gen_block_json.go`，在该文件里定义的两个函数能够实现将`Block`转换成能够进行`json`编码的`Block`，并在`func (instance *pbftCore) persistRequestBlock(digest string)`和`func (instance *pbftCore) restoreState() `里面调用这两个函数。
+```
+func (instance *pbftCore) persistRequestBlock(digest string) {
+	...
+	reqBlockPacked, err := reqBock.MarshalJSON() ////--xiaobei 11.22
+	...
+}
+func (instance *pbftCore) restoreState() {
+	...
+	if err == nil {
+		for k, v := range reqBlockesPacked {
+			reqBlock := &types.Block{} //=>RequestBatch -> BLock. --Agzs
+			//err = json.Unmarshal(v, reqBlock)
+			err = reqBlock.UnmarshalJSON(v) ////--xiaobei 11.22
+		        ...
+		}
+	} else {
+		....	}
+
+
+}
+```
+经修改后，`block`能够正确存储进`blockstore`里，每次重新启动后，`blockstore`的长度也是正确的：
+```
+2017/11/20 19:49:56 Replica 0 restored state: view: 1, seqNo: 9, pset: 8, qset: 9, blockStore: 10, chkpts: 1 h: 0
+```
+
+* 解决`pset`、`qset`中`digest`存储错误的问题：将`viewchange`结构体里的`BlockHash`由`string`类型变为`common.hash`的类型，此次更改还会涉及到其他地方的关于格式的修改，在这不做赘述，详情参见代码 。
+
 3、涉及到状态转换的部分
