@@ -148,3 +148,9 @@ func (instance *pbftCore) restoreState() {
 * 解决`pset`、`qset`中`digest`存储错误的问题：将`viewchange`结构体里的`BlockHash`由`string`类型变为`common.hash`的类型，此次更改还会涉及到其他地方的关于格式的修改，在这不做赘述，详情参见代码 。
 
 ## 3、涉及到状态转换的部分
+
+* 在`processEvent()`里恢复对`execDoneEvent{}`的处理。效仿`fabric`，对`execDoneEvent{}`利用`events.SendEvent(instance, execDoneEvent{})`进行触发，进而调用`processEvent()`对事件进行处理。
+
+* 在`fabric`里面，恢复`lastExec`是从区块链上重新读取的。由于在`geth-pbft`里，区块的块号和`lastExec`并不同步，所以，每次重新启动恢复状态的时候，我们只需把`lastExec`重新赋值为`instance.seqNo`即可。
+
+* 把通知共识结束的语句`instance.finishedChan <- struct{}{}`放到了`func (instance *pbftCore) recvCommit(commit *types.Commit) error`里。
