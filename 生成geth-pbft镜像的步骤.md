@@ -117,3 +117,34 @@ xiaobei@xiaobei-Inspiron-3668:~$ sudo docker images gethpbft/test
 REPOSITORY          TAG                 IMAGE ID            CREATED              SIZE
 gethpbft/test       latest              a77d27a0d4d9        About a minute ago   5.34GB
 ```
+6、使用新镜像进入一个容器
+
+使用镜像`gethpbft/test`以交互模式启动一个容器,在容器内执行`/bin/bash`命令。 `/bin/bash` 就表明将要开启一个 `BASH` 程序，需要由 /bin 目录下的 bash 程序来解释执行。BASH 这个程序一般是存放在 /bin 目录下。
+```
+sudo docker run -i -t gethpbft/test /bin/bash`
+```
+
+7、建立帐号
+
+在新建账户之前，在`.bashrc`文件里把`PATH`的路径添加进去，然后就能在全局使用`geth`了。
+
+在新镜像下新建四个帐户，并初始化私有链。具体操作步骤参见[这里](https://github.com/shaoxiaobei/geth-pbft/wiki/%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4)
+
+初始化的四个节点的账户地址如下：
+
+signer0:d4b49deb5845efd1201cba10de48bde87de0afa3
+
+signer1:8e4683b3f1bb8f84deb6895e45c960fa38dbf534
+
+signer2:6043df65952f577ea224314985db7c2f98936230
+
+signer3:191bf72404263872e43a2b31f0ad9dab7c14d2a1
+
+
+
+8、重新提交镜像
+
+重新提交新建了四个节点并初始化了私有链的镜像：
+```
+sudo docker commit 185a5a76e20f gethpbft/test2
+```
