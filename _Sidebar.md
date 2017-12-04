@@ -19,6 +19,10 @@
 [viewchange test-遇到的问题（2）](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange-test-%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%882%EF%BC%89)
 
 [状态同步-遇到的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%BF%9B%E8%A1%8C%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5%E6%97%B6%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98)
+
+## geth-pbft修改汇总
+
+[geth pbft修改汇总](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft%E4%BF%AE%E6%94%B9%E6%B1%87%E6%80%BB)
 ## 操作步骤
 [环境准备](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE)
 
