@@ -132,13 +132,13 @@ sudo docker run -i -t gethpbft/test /bin/bash`
 
 初始化的四个节点的账户地址如下：
 
-signer0:d4b49deb5845efd1201cba10de48bde87de0afa3
+signer0:c3fee99ca1b2f8f1daecf057c8b31a1540e94618
 
-signer1:8e4683b3f1bb8f84deb6895e45c960fa38dbf534
+signer1:ef0d43cc021337356d2747ff9fe0e8fdb26f5374
 
-signer2:6043df65952f577ea224314985db7c2f98936230
+signer2:c4332ef043e0143b1880985bae4be4435e3147b0
 
-signer3:191bf72404263872e43a2b31f0ad9dab7c14d2a1
+signer3:53cfde09d72a3ac245b7cdfef728773735d39105
 
 
 
