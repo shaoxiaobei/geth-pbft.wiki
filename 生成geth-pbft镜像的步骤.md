@@ -1,5 +1,5 @@
 # 主要思路
-生成`geth-pbft`的主要思路是首先下载`ubuntu`的镜像，在该镜像上对`geth-pbft`的运行环境进行配置，然后编写`dockerfile`，把`geth-pbft`这个项目放在`ubuntu`镜像里。
+生成`geth-pbft`的主要思路是首先下载`ubuntu`的镜像，在该镜像上对`geth-pbft`的运行环境进行配置，把`geth-pbft`这个项目放在`ubuntu`镜像里。
 # 一、docker的安装与配置
 1、安装`docker`
 ```
