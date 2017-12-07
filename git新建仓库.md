@@ -26,7 +26,7 @@ xiaobei@xiaobei-Inspiron-3668:~/test$ git status
 
 提交为空，但是存在尚未跟踪的文件（使用 "git add" 建立跟踪）
 ```
-# 提交文件
+# 四、提交文件
 添加要提交的文件
 ```
 git add --all
@@ -39,7 +39,7 @@ xiaobei@xiaobei-Inspiron-3668:~/test$ git add docker-compose.yml
 ```
  git commit -m "开启gethpbft四个节点"
 ```
-# 将文件提交到远程分支
+# 五、将文件提交到远程分支
 ```
 git push origin master
 ```
