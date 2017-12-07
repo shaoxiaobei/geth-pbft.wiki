@@ -1,5 +1,5 @@
 # 一、编写docker-compose.yml
-需要在终端解锁账户，解锁的方法是在命令行加入`--password <包含有密码的放在镜像里的文件>`
+需要在终端解锁账户，解锁的方法是在命令行加入`--password <包含有密码的放在镜像里的文件>`,具体文档内容参见[这里](https://github.com/shaoxiaobei/geth-pbft)
 # 二、开启四个节点
 利用`docker-compose.yml`开启四个节点：
 ```
