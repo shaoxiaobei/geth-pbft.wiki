@@ -58,4 +58,4 @@ Merge made by the 'recursive' strategy.
  1 file changed, 10 insertions(+)
  create mode 100644 README.md
 ```
-当本地文档和远程的文档没有差别时便可重新从本地提交文档到远程分支。
+>当本地文档和远程的文档没有差别时便可重新从本地提交文档到远程分支。
