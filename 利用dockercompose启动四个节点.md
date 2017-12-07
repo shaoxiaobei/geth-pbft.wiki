@@ -53,9 +53,59 @@ vp1 exited with code 0
 ```
 发现此时的`$PATH`是不正确的。
 
-解决方法是把`$PATH`在`dockercompose.yml`中以环境变量的方式传递进去，`$PATH`生效。
+~解决方法是把`$PATH`在`dockercompose.yml`中以环境变量的方式传递进去，`$PATH`生效。~
 ```
     environment:
       - PATH = /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/geth-pbft
 ```
-> 注意PATH前的‘-’与`environment`之间只差两个空格，否则会报格式错误。
+~> 注意PATH前的‘-’与`environment`之间只差两个空格，否则会报格式错误。~
+把`PATH`加到`environment`里不行，利用`docker-compose`开启四个容器的时候查看`env`发现会有两个`PATH`,也就是`environment`里定义的环境变量不能覆盖原来的。
+```
+xiaobei@xiaobei-Inspiron-3668:~/test$ sudo docker-compose -f docker-compose5.yml up
+Starting vp3
+Starting vp1
+Starting vp0
+Starting vp2
+Attaching to vp3, vp0, vp1, vp2
+vp3    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+vp3    | HOSTNAME=dcc3ecc55888
+vp3    | PATH = /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/usr/local/geth-pbft
+vp3    | HOME=/root
+vp0    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+vp0    | HOSTNAME=53f297f1f114
+vp0    | PATH = /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/usr/local/geth-pbft
+vp0    | HOME=/root
+vp1    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+vp1    | HOSTNAME=8d541367cafd
+vp1    | PATH = /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/usr/local/geth-pbft
+vp1    | HOME=/root
+vp2    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+vp2    | HOSTNAME=754f09d8cb9c
+vp2    | PATH = /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/usr/local/geth-pbft
+vp2    | HOME=/root
+vp3 exited with code 0
+vp0 exited with code 0
+vp1 exited with code 0
+vp2 exited with code 0
+```
+
+解决方法是新建一个含有`PATH`的后缀为`.env`的文件，在`dockercompose`里引入这个文件，问题解决。
+```
+xiaobei@xiaobei-Inspiron-3668:~/test$ sudo docker-compose -f docker-compose5.yml upRecreating vp1
+Recreating vp0
+Recreating vp3
+Recreating vp2
+Attaching to vp1, vp0, vp2, vp3
+vp1    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/geth-pbft
+vp1    | HOSTNAME=81ca31d978b1
+vp1    | HOME=/root
+vp0    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/geth-pbft
+vp0    | HOSTNAME=227fc6d08701
+vp0    | HOME=/root
+vp2    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/geth-pbft
+vp2    | HOSTNAME=f323fdaf6f91
+vp2    | HOME=/root
+vp3    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/geth-pbft
+vp3    | HOSTNAME=1552cb58d88f
+vp3    | HOME=/root
+```
