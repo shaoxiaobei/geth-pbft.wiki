@@ -52,3 +52,10 @@ vp2 exited with code 0
 vp1 exited with code 0
 ```
 发现此时的`$PATH`是不正确的。
+
+解决方法是把`$PATH`在`dockercompose.yml`中以环境变量的方式传递进去，`$PATH`生效。
+```
+    environment:
+      - PATH = /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/geth-pbft
+```
+> 注意PATH前的‘-’与`environment`之间只差两个空格，否则会报格式错误。
