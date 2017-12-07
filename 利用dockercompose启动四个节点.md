@@ -1,5 +1,5 @@
-# 编写docker-compose.yml
-# 开启四个节点
+# 一、编写docker-compose.yml
+# 二、开启四个节点
 利用`docker-compose.yml`开启四个节点：
 ```
 sudo docker-compose -f docker-compose4.yml  up
