@@ -35,13 +35,15 @@ source .bashrc
 
 我新建的四个账户地址为：
 
-signer0：eda7776fb2a7f90819fd0c045a0b6f5f665ced78
+signer0：d1ea4a9d42e3c7f888194ca3f0825f3796df131f
 
-signer1：c477c5e077fba41c3cd4d11306b83099376791e2
+signer1：b3de3ba42520d7317a95d82ce6e9641b220866cb
 
-signer2：99edfd7906c30377ece3507d7ac407d0b77bd79f
+signer2：9f65d8bad6b3393697a0c558d526a70c56f1ed61
 
-signer3：8a4a012292f5af088f3581283025a9511fdbc934
+signer3：142fbe8350b36b1475c0ff3c41ca55120b23b156
+
+密码初始化为“123”.
 # 五、提交新镜像
 ```
 xiaobei@xiaobei-Inspiron-3668:~$ sudo docker commit 3e1d620879f7 gethpbft/test:new
