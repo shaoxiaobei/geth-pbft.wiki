@@ -1,5 +1,5 @@
 # 一、编写docker-compose.yml
-需要在终端解锁账户，解锁的方法是在命令行加入`--password <包含有密码的放在镜像里的文件>`,具体文档内容参见[这里](https://github.com/shaoxiaobei/geth-pbft)
+需要在终端解锁账户，解锁的方法是在命令行加入`--password <包含有密码的放在镜像里的文件>`,具体文档内容参见[这里](https://github.com/shaoxiaobei/geth-pbft).这里存放密码的文档为`password`，创建之后把它从主机上拷贝到镜像里的`/root`文件夹下即可。
 # 二、开启四个节点
 利用`docker-compose.yml`开启四个节点：
 ```
@@ -109,4 +109,35 @@ vp2    | HOME=/root
 vp3    | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/geth-pbft
 vp3    | HOSTNAME=1552cb58d88f
 vp3    | HOME=/root
+```
+解决完上述的问题之后，四个节点能够正常启动`geth-pbft`。
+# 三、节点之间建立链接
+要想在节点之间建立链接，需要先进入控制台输入`admin.addPeers()`命令。但是遇到一个问题，进入`console`控制台后，还没输入添加节点的指令，`geth`就终止了。
+```
+...
+vp0    | Welcome to the Geth JavaScript console!
+vp0    | 
+vp0    | instance: Geth/v1.6.7-stable/linux-amd64/go1.9.2
+vp0    | coinbase: 0xd1ea4a9d42e3c7f888194ca3f0825f3796df131f
+vp0    | at block: 0 (Thu, 07 Dec 2017 12:10:01 UTC)
+vp0    |  datadir: /root/pbft/signer0/data
+vp0    |  modules: admin:1.0 debug:1.0 eth:1.0 miner:1.0 net:1.0 pbft:1.0 personal:1.0 rpc:1.0 txpool:1.0 web3:1.0
+vp0    | 
+vp0    | > 
+vp0    | INFO [12-08|02:57:36] IPC endpoint closed: /root/pbft/signer0/data/geth.ipc 
+vp0    | INFO [12-08|02:57:36] Blockchain manager stopped 
+vp0    | INFO [12-08|02:57:36] Stopping Ethereum protocol 
+vp0    | INFO [12-08|02:57:36] Ethereum protocol stopped 
+vp0    | INFO [12-08|02:57:36] Transaction pool stopped 
+vp0    | INFO [12-08|02:57:36] Database closed                          database=/root/pbft/signer0/data/geth/chaindata
+vp0    | 2017/12/08 02:57:36 RocksDB closed!
+
+```
+新开启一个终端，进入开启后的容器`vp0`里面：
+```
+sudo docker exec -it vp0 bash
+```
+进入`console`控制台：
+```
+
 ```
