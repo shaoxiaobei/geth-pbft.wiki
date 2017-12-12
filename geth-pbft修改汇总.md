@@ -28,13 +28,13 @@
 2、pbft-persist.go
 
 * 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
-```
-func (instance *pbftCore) persistRequestBlock(digest string) {
+  ```
+  func (instance *pbftCore) persistRequestBlock(digest string) {
 	...
 	reqBlockPacked, err := reqBock.MarshalJSON() ////--xiaobei 11.22
 	...
-}
-func (instance *pbftCore) restoreState() {
+  }
+  func (instance *pbftCore) restoreState() {
 	...
 	if err == nil {
 		for k, v := range reqBlockesPacked {
@@ -47,8 +47,8 @@ func (instance *pbftCore) restoreState() {
 		....	}
 
 
-}
-```
+  }
+  ```
 
 * 状态重建时在函数`restoreLastSeqNo()`把`lastExec`里重新赋值为`instance.seqNo`。
 
@@ -56,9 +56,9 @@ func (instance *pbftCore) restoreState() {
 * 在函数`ConvertMapToStruct(msgList map[uint64]string)`里面增加给`xset`分配空间的操作。
 
 * 在函数`recvViewChange()`的`if`条件语句里增加了如下语句来触发`nullRequestEvent`:
-```
-if _, ok := instance.viewChangeStore[vcidx{vc.View, vc.ReplicaId}]; ok {
-		logger.Warningf("Replica %d already has a view change message for view %d from replica %d", instance.id, vc.View, vc.ReplicaId)
+  ```
+  if _, ok := instance.viewChangeStore[vcidx{vc.View, vc.ReplicaId}]; ok {
+		logger.Warningf("Replica %d already has a view change message for view %d from replica %d",     instance.id, vc.View, vc.ReplicaId)
 		/////////
 		////--xiaobei 11.9
 		if !flag && instance.nullRequestTimeout > 0 {
@@ -73,8 +73,8 @@ if _, ok := instance.viewChangeStore[vcidx{vc.View, vc.ReplicaId}]; ok {
 		/////////
 		return nil
 	}
-```
-`flag`的作用是使该事件的开启只开启一次。加入该段语句后，`viewchange`就可以不止主节点触发，防止进入无限循环之中。
+  ```
+  `flag`的作用是使该事件的开启只开启一次。加入该段语句后，`viewchange`就可以不止主节点触发，防止进入无限循环之中。
 
 * 在函数`processNewView()`里将`msgList`先进行格式变化，与`nv.Xset`格式统一后再进行比较。
 
