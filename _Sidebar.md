@@ -22,7 +22,7 @@
 
 ## geth-pbft修改汇总
 
-[geth pbft修改汇总](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft%E4%BF%AE%E6%94%B9%E6%B1%87%E6%80%BB)
+[geth pbft修改汇总(从文件角度)](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft%E4%BF%AE%E6%94%B9%E6%B1%87%E6%80%BB)
 ## 操作步骤
 [环境准备](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE)
 
