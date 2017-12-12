@@ -23,11 +23,69 @@
 
 * 在函数`processEvent()`里增加对`stateUpdateEvent`和`stateUpdatedEvent`的处理。由于在geth-pbft里面我们沿用了以太坊里的区块同步功能，所以在对`stateUpdateEvent`处理的过程中把区块链同步的部分去掉了。
 
-2、pbft.go
+* 在函数`processEvent()`里重新给`instance.blockStore`分配空间，而不是置为空。防止后期报`blockStore`为空的错误。
+
+2、pbft-persist.go
+
+* 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
+```
+func (instance *pbftCore) persistRequestBlock(digest string) {
+	...
+	reqBlockPacked, err := reqBock.MarshalJSON() ////--xiaobei 11.22
+	...
+}
+func (instance *pbftCore) restoreState() {
+	...
+	if err == nil {
+		for k, v := range reqBlockesPacked {
+			reqBlock := &types.Block{} //=>RequestBatch -> BLock. --Agzs
+			//err = json.Unmarshal(v, reqBlock)
+			err = reqBlock.UnmarshalJSON(v) ////--xiaobei 11.22
+		        ...
+		}
+	} else {
+		....	}
+
+
+}
+```
+
+* 状态重建时在函数`restoreLastSeqNo()`把`lastExec`重新赋值为`instance.seqNo`。
 
 3、viewchange.go
+* 在函数`ConvertMapToStruct(msgList map[uint64]string)`里面增加给`xset`分配空间的操作。
 
-4、
+* 在函数`recvViewChange()`的`if`条件语句里增加了如下语句来触发`nullRequestEvent`:
+```
+if _, ok := instance.viewChangeStore[vcidx{vc.View, vc.ReplicaId}]; ok {
+		logger.Warningf("Replica %d already has a view change message for view %d from replica %d", instance.id, vc.View, vc.ReplicaId)
+		/////////
+		////--xiaobei 11.9
+		if !flag && instance.nullRequestTimeout > 0 {
+			timeout := instance.nullRequestTimeout
+			if instance.primary(instance.view) != instance.id {
+				// we're waiting for the primary to deliver a null request - give it a bit more time
+				timeout += instance.requestTimeout
+			}
+			instance.nullRequestTimer.Reset(timeout, nullRequestEvent{})
+			flag = true
+		}
+		/////////
+		return nil
+	}
+```
+`flag`的作用是使该事件的开启只开启一次。加入该段语句后，`viewchange`就可以不止主节点触发，防止进入无限循环之中。
+
+* 在函数`processNewView()`里将`msgList`先进行格式变化，与`nv.Xset`格式统一后再进行比较。
+
+* 在`processNewView()`里面初始化一个数组`msglist2`，执行一定的操作，以此保证新生成的`msgList`与`nv.Xset`相同数组下标对应的`seq`相同。
+
+4、config.yaml
+
+* 把`nullrequest`的时间由0变为40s。
+  
+  `nullrequest`对应的时间是`nullRequestTimeout`。当`block`处于`committed`状态或者是触发`stateUpdatedEvent`的时候会通过调用`func (instance *pbftCore) executeOutstanding()`层层调用进而调用`func (instance *pbftCore) startTimerIfOutstandingBlocks()`来触发`nullRequestEvent`。该事件触发后，如果该节点是主节点，会重新发送`preprepare`消息，如果是非主节点，会发送`viewchange`消息。
+
 # core/eth
 1、handler.go
 * 给`protocolManager`增加成员变量`pbftmanager`。
@@ -36,10 +94,9 @@
 
 * 在函数`handleMsg()`把`PbftMessage`的**指针**传到`Queue()`里。
 
-* 自定义结构体`Pbftmessaege`，把消息发送者的`ID`放到该结构体里，这是因为我们把`PbftMessage`放入`commChan`的时候，并没有把sender放进去，这会导致后期调用`recvMsg(msg.Msg, msg.Sender)`时报错。（）
+* 自定义结构体`Pbftmessaege`，把消息发送者的`ID`放到该结构体里，这是因为我们把`PbftMessage`放入`commChan`的时候，并没有把sender放进去，这会导致后期调用`recvMsg(msg.Msg, msg.Sender)`时报错。（后来debug发现rlp不能正确对`pbftmessage`下的接口类型进行编码，所以后期改为对不同的pbft消息类型进行不同的处理）
 
 * 在函数`NewProtocolManager()`里加入语句`id := pb.GetID() `，从pbft获取节点的ID。
-
 
 2、backend.go
 * 在函数`CreateConsensusEngine()`里将`PBFT`的`manager`赋值给`protocolManager`的成员变量`pbftmanager`。(后改为在函数`NewProtocolManager()`里进行赋值)
@@ -56,6 +113,9 @@
 * 恢复`PeerID`。
    
   `BlockchainInfo`、`PeerID`都是在恢复`checkpoint`的时候用到的。
+* 将`ViewChange_PQ`结构体里的成员变量`BlockHash`的类型由`string`类型变为`common.hash`的类型，此次更改还会涉及到其他地方的关于格式的修改，在这不做赘述，详情参见代码，解决`pset`、`qset`中`digest`存储错误的问题。
+
+2、仿照`fabric`新建一个文件`gen_block_json.go`，在该文件里定义的两个函数能够实现将`Block`转换成能够进行`json`编码的`Block`。
 # 其他修改
 1、防止编译过程报错，用fabric 0.6版本下的`gorocksdb`包代替从新下载的`gorocksdb`包。该包位于`fabric/vendor/github.com/tecbot`目录下。
 
