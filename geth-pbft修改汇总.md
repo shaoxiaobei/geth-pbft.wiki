@@ -50,7 +50,7 @@ func (instance *pbftCore) restoreState() {
 }
 ```
 
-* 状态重建时在函数`restoreLastSeqNo()`把`lastExec`重新赋值为`instance.seqNo`。
+* 状态重建时在函数`restoreLastSeqNo()`把`lastExec`里重新赋值为`instance.seqNo`。
 
 3、viewchange.go
 * 在函数`ConvertMapToStruct(msgList map[uint64]string)`里面增加给`xset`分配空间的操作。
