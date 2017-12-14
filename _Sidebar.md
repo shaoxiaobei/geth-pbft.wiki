@@ -5,8 +5,6 @@
 [geth-pbft消息传递机制](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft%E6%B6%88%E6%81%AF%E4%BC%A0%E9%80%92%E6%9C%BA%E5%88%B6)
 
 
-[git merge](https://github.com/Agzs/geth-pbft-study/wiki/git-merge)
-
 ## test
 [mine test-遇到的问题（1）](https://github.com/shaoxiaobei/geth-pbft/wiki/%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%881%EF%BC%89)
 
@@ -44,3 +42,6 @@
 
 ## GIT
 [git新建仓库](https://github.com/shaoxiaobei/geth-pbft/wiki/git%E6%96%B0%E5%BB%BA%E4%BB%93%E5%BA%93)
+
+
+[git merge](https://github.com/Agzs/geth-pbft-study/wiki/git-merge)
