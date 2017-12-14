@@ -33,3 +33,6 @@ INFO [12-11|19:59:49] handleMsg() ---ViewChangeMsg-----------
 
   解决问题的思路就是当节点完成viewchange触发viewchangedEvent之后，主动停止上一轮的挖矿然后接着启动挖矿，即在`processEvent()`对`viewchangedEvent`进行处理时调用`func (api *PrivateMinerAPI) Start(threads *int) error`和`func (api *PrivateMinerAPI) Stop() bool`这两个函数。
 
+  最初的想法是在pbft包下导入eth包，然后直接调用eth包下的`stop()`和`start()`函数即可。但是eth包下已经导入了pbft包，如果pbft包再导入eth包就会报循环包导入的错误。于是解决思路变为：利用`PrivateMinerAPI`实现一个新的接口，然后在pbft包下直接调用这个接口即可。
+
+
