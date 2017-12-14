@@ -86,6 +86,9 @@
   
   `nullrequest`对应的时间是`nullRequestTimeout`。当`block`处于`committed`状态或者是触发`stateUpdatedEvent`的时候会通过调用`func (instance *pbftCore) executeOutstanding()`层层调用进而调用`func (instance *pbftCore) startTimerIfOutstandingBlocks()`来触发`nullRequestEvent`。该事件触发后，如果该节点是主节点，会重新发送`preprepare`消息，如果是非主节点，会发送`viewchange`消息。
 
+5、pbft.go
+
+* 修改函数`Seal()`,解决未共识的块上链的问题。
 # core/eth
 1、handler.go
 * 给`protocolManager`增加成员变量`pbftmanager`。
