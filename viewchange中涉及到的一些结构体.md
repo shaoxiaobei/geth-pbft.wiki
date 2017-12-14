@@ -22,3 +22,43 @@
 ~在`geth-pbtf`里面，当发生`viewchange`的时候，我们就没必要对`RequestBatch1`（这里相当于是`Block1`）重新进行共识了，因为一轮共识结束之后，我们就把该区块放在了区块链上了。~
 
 无论是在`geth-pbtf`里面还是`fabric`里面，一轮共识结束后，都会把`block`（或`RequestBatch`）放在区块链上。
+
+# 重新共识
+在一轮`viewchange`过程的最后--函数`processNewView2()`里，会把`XSet`里存储的区块的`view`信息更新成最新的`view`，并生成在本节点生成该区块对应的`preprepare`信息：
+```
+for _, xset := range nv.Xset {
+		n, d := xset.Seq, xset.Hash
+		if n <= instance.h {
+			continue
+		}
+
+		block, ok := instance.blockStore[d] //=> change reqBatch to block --Agzs
+		if !ok && d != "" {
+			logger.Criticalf("Replica %d is missing request batch for seqNo=%d with digest '%s' for assigned prepare after fetching, this indicates a serious bug", instance.id, n, d)
+		}
+		preprep := &types.PrePrepare{ //=> add types --Agzs
+			View:           instance.view,
+			SequenceNumber: n,
+			BlockHash:      block.Hash().Bytes(), //=> BatchDigest -> BlockHash    --Agzs
+			Block:          block,                //=> RequestBatch -> Block
+			ReplicaId:      instance.id,
+		}
+		cert := instance.getCert(instance.view, n)
+		cert.prePrepare = preprep
+		cert.digest = d
+		if n > instance.seqNo { //=> save max --Agzs
+			instance.seqNo = n
+		}
+		instance.persistQSet() //=> saved in database. --Agzs
+	}
+```
+然后如果节点是非主节点的话，会接着生成`XSet`里面存储区块的`prepare`信息并把他们广播出去，`prepare`信息广播出去以后各个节点会重新开始PBFT共识只不过这些区块不会再上链。
+
+>`XSet`里面存储的是本节点收到的`viewchange`信息中携带的Pset、Qset中存储的区块，结构体定义如下：
+  ```
+  type XSet struct {
+	Seq  uint64 `json:"seq"      gencodec:"required"`
+	Hash string `json:"hash"     gencodec:"required"`
+  }
+  ```
+>其中`Hash`是区块的哈希值，`Seq`是在Pset、Qset中存储的先前达成共识的区块的序号。
