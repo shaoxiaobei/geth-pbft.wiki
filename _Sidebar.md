@@ -16,7 +16,7 @@
 
 [viewchange test-遇到的问题（2）](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange-test-%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%882%EF%BC%89)
 
-[状态同步-遇到的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%BF%9B%E8%A1%8C%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5%E6%97%B6%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98)
+[解决状态同步出错的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%BF%9B%E8%A1%8C%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5%E6%97%B6%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98)
 
 [解决未共识的块上链的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E6%9C%AA%E5%85%B1%E8%AF%86%E7%9A%84%E5%9D%97%E4%B8%8A%E9%93%BE%E7%9A%84%E9%97%AE%E9%A2%98)
 
