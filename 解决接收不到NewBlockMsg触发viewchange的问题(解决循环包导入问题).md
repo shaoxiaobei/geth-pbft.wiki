@@ -35,4 +35,32 @@ INFO [12-11|19:59:49] handleMsg() ---ViewChangeMsg-----------
 
   最初的想法是在pbft包下导入eth包，然后直接调用eth包下的`stop()`和`start()`函数即可。但是eth包下已经导入了pbft包，如果pbft包再导入eth包就会报循环包导入的错误。于是解决思路变为：利用`PrivateMinerAPI`实现一个新的接口，然后在pbft包下直接调用这个接口即可。
 
-
+  **做法：**新建一个包命名为minerapi，里面定义一个接口`MinerApi`，定义了`PrivateMinerAPI`下的`stop()`和`start()`方法，同时定义一个全局变量`Minerapi`。在eth包下的api.go里，在new`PrivateMinerAPI`的时候实现`Minerapi`这个接口：
+```
+// NewPrivateMinerAPI create a new RPC service which controls the miner of this node.
+func NewPrivateMinerAPI(e *Ethereum) *PrivateMinerAPI {
+	p := &PrivateMinerAPI{e: e} ////xiaobei --12.13
+	minerapi.Minerapi = p ////xiaobei --12.13
+	return p
+	//return &PrivateMinerAPI{e: e}
+}
+```
+然后在pbft包下的pbft-core.go中导入`Minerapi`这个包，并利用这个包下的全局变量`Minerapi`实现挖矿的关闭与重新启动。
+```
+	////xiaobei --12.13
+		b := minerapi.Minerapi.Stop()
+		if b {
+			logger.Infof("-----miner.stop() successful-----")
+		} else {
+			logger.Infof("-----miner.stop() failed----")
+		}
+		err := minerapi.Minerapi.Start(nil)
+		if err != nil {
+			fmt.Println("----miner.start() err is", err)
+		} else {
+			logger.Infof("-----miner.start() successful----")
+		}
+		logger.Debugf("Replica %d batch thread recognizing new view and restart mining", instance.id)
+		////
+```
+问题解决。
