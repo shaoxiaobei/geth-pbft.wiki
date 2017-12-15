@@ -25,6 +25,8 @@
 
 * 在函数`processEvent()`里重新给`instance.blockStore`分配空间，而不是置为空。防止后期报`blockStore`为空的错误。
 
+* 在函数`processEvent()`里实现了挖矿的停止与重新启动。
+
 2、pbft-persist.go
 
 * 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
@@ -109,6 +111,8 @@
 
   这是因为我们在`eth/protocol.go`里面增加`ConsensusMsg`，所以这个`Length`也得变化。
 
+4、api.go
+* 新建了一个包minerapi，在函数`NewPrivateMinerAPI()`里实现了包里定义的接口，用于解决viewchange结束后重新开启挖矿过程中循环包导入的问题。
 # core/types
 1、pbft_massage.go
 
