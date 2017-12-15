@@ -13,9 +13,9 @@
 
   假设当旧的主节点挖到区块6的时候，停止挖矿了。但是此时主节点已经挖到了区块6并广播给了其他节点，并与其他节点一起进行了pbft共识。一轮共识结束之后，此时区块6并没有上链，其他节点也没有把区块6放到链上。这是因为`miner.stop()`后，`miner.worker`也停止了，`worker`一停止，也就不能在`worker.wait()`里监听到新区块的产生，也就不能把`NewBlockMsg`广播给其他节点：
 
-  1、如果不重新启动`miner.start()`，其他节点接收不到`NewBlockMsg`，就不能把区块6加入到自己的链上了，并且它们会一直等待`NewBlockMsg`，又由于它们一直收不到`preprepare`消息，就会触发了新一轮的`viewchange`。这也是旧的主节点停止挖矿后不重新启动挖矿，新的主节点不能开启挖矿的原因。
+  1、如果不重新启动`miner.start()`，其他节点接收不到`NewBlockMsg`，就不能把区块6加入到自己的链上了，并且它们会一直等待`NewBlockMsg`，又由于它们一直收不到`preprepare`消息，就会触发了新一轮的`viewchange`。这也是旧的主节点停止挖矿后不重新启动挖矿，新的主节点不能开启挖矿的原因。解决方法参见[这里](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E6%8E%A5%E6%94%B6%E4%B8%8D%E5%88%B0NewBlockMsg%E8%A7%A6%E5%8F%91viewchange%E7%9A%84%E9%97%AE%E9%A2%98(%E8%A7%A3%E5%86%B3%E5%BE%AA%E7%8E%AF%E5%8C%85%E5%AF%BC%E5%85%A5%E9%97%AE%E9%A2%98))
 
-  2、如果重新启动`miner.start()`，旧的主节点会重新开始挖矿，并且挖的块的块号仍然是6，这里暂时把他叫做6‘。刚才有提到，区块6是在`miner.stop()`之前挖到的，并且与其他节点也完成了pbft共识，那么此时`finishChan`里面应该就空结构体。当旧的主节点开始挖矿的时候，挖出来6’之后，它发现`finishChan`里面有空结构体，就会误认为区块6‘已经完成了PBFT共识，然后它就会直接返回区块6'，并广播`NewBlockMsg`。其他节点监听到`NewBlockMsg`之后，就会把未共识的区块6’加入到自己的链上。
+  2、如果重新启动`miner.start()`，旧的主节点会重新开始挖矿，并且挖的块的块号仍然是6，这里暂时把他叫做6‘。刚才有提到，区块6是在`miner.stop()`之前挖到的，并且与其他节点也完成了pbft共识，那么此时`finishChan`里面应该就空结构体。当旧的主节点开始挖矿的时候，挖出来6’之后，它发现`finishChan`里面有空结构体，就会误认为区块6‘已经完成了PBFT共识，然后它就会直接返回区块6'，并广播`NewBlockMsg`。其他节点监听到`NewBlockMsg`之后，就会把未共识的区块6’加入到自己的链上。解决方法参见[这里](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E6%9C%AA%E5%85%B1%E8%AF%86%E7%9A%84%E5%9D%97%E4%B8%8A%E9%93%BE%E7%9A%84%E9%97%AE%E9%A2%98)
 
 ## 2、恶意节点是非主节点
 测试通过。恶意节点停止挖矿或退出，剩下的三个节点能正确进行pbft共识，只不过不会触发viewchange。
@@ -31,3 +31,5 @@ signer2：7bd5cf9680c7bdbefb88e38a15d37a535b5ce280
 signer3：e42139ddca578cb1ebf74163e55b73cb41380dba
 
 signer4：2ecf4c632f693e084f40457206b4dac58bae4bf3
+
+开启四个节点中出现的问题解决了之后，开启五个节点就没有问题了。但是在启动五个节点时需要修改配置文件`config.yaml`中`nullrequest`的时间，由40s变为了50s。否则新的主节点还没有开始挖矿就又触发viewchange了。
