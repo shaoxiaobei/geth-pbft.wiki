@@ -34,7 +34,7 @@
 
 [stateUpdateEvent、stateUpdatedEvent的接收和处理](https://github.com/shaoxiaobei/geth-pbft/wiki/stateUpdateEvent%E3%80%81stateUpdatedEvent%E7%9A%84%E6%8E%A5%E6%94%B6%E5%92%8C%E5%A4%84%E7%90%86)
 
-[viewchange中数据清空与重新共识](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange%E4%B8%AD%E6%B6%89%E5%8F%8A%E5%88%B0%E7%9A%84%E4%B8%80%E4%BA%9B%E7%BB%93%E6%9E%84%E4%BD%93)
+[viewchange中数据清空与重新共识](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange%E4%B8%AD%E7%9A%84%E6%95%B0%E6%8D%AE%E6%B8%85%E7%A9%BA%E4%B8%8E%E9%87%8D%E6%96%B0%E5%85%B1%E8%AF%86)
 ## docker
 [生成geth-pbft镜像](https://github.com/shaoxiaobei/geth-pbft/wiki/%E7%94%9F%E6%88%90geth-pbft%E9%95%9C%E5%83%8F%E7%9A%84%E6%AD%A5%E9%AA%A4)
 
