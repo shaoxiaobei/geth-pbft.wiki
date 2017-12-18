@@ -6,17 +6,17 @@
 
 
 ## test
-[解决编译启动gethpbft报错的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%881%EF%BC%89)
+[解决编译启动gethpbft报错的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E7%BC%96%E8%AF%91%E5%90%AF%E5%8A%A8gethpbft%E6%8A%A5%E9%94%99%E7%9A%84%E9%97%AE%E9%A2%98)
 
-[解决preprepare消息传递失败和RLP编码失败的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%882%EF%BC%89)
+[解决preprepare消息传递失败和RLP编码失败的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3preprepare%E6%B6%88%E6%81%AF%E4%BC%A0%E9%80%92%E5%A4%B1%E8%B4%A5%E5%92%8CRLP%E7%BC%96%E7%A0%81%E5%A4%B1%E8%B4%A5%E7%9A%84%E9%97%AE%E9%A2%98)
 
-[解决节点不能正常退出的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%883%EF%BC%89)
+[解决节点不能正常退出的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E8%8A%82%E7%82%B9%E4%B8%8D%E8%83%BD%E6%AD%A3%E5%B8%B8%E9%80%80%E5%87%BA%E7%9A%84%E9%97%AE%E9%A2%98)
 
-[解决循环触发viewchange以及一些信息验证失败的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange-test-%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%881%EF%BC%89)
+[解决循环触发viewchange以及一些信息验证失败的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E5%BE%AA%E7%8E%AF%E8%A7%A6%E5%8F%91viewchange%E4%BB%A5%E5%8F%8A%E4%B8%80%E4%BA%9B%E4%BF%A1%E6%81%AF%E9%AA%8C%E8%AF%81%E5%A4%B1%E8%B4%A5%E7%9A%84%E9%97%AE%E9%A2%98)
 
-[解决Blockstore以及PQSet存储问题](https://github.com/shaoxiaobei/geth-pbft/wiki/viewchange-test-%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%882%EF%BC%89)
+[解决Blockstore以及PQSet存储问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3Blockstore%E4%BB%A5%E5%8F%8APQSet%E5%AD%98%E5%82%A8%E9%97%AE%E9%A2%98)
 
-[解决状态同步出错的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%BF%9B%E8%A1%8C%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5%E6%97%B6%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98)
+[解决状态同步出错的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5%E5%87%BA%E9%94%99%E7%9A%84%E9%97%AE%E9%A2%98)
 
 [解决未共识的块上链的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E6%9C%AA%E5%85%B1%E8%AF%86%E7%9A%84%E5%9D%97%E4%B8%8A%E9%93%BE%E7%9A%84%E9%97%AE%E9%A2%98)
 
