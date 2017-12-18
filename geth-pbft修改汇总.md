@@ -93,6 +93,10 @@
 5、pbft.go
 
 * 修改函数`Seal()`,解决未共识的块上链的问题。
+
+6、helper.go
+
+* 把`stateUpdateEvent`和`stateUpdatedEvent`这两个事件的传递方式改为调用函数`sendEvent()`进行传递。
 # core/eth
 1、handler.go
 * 给`protocolManager`增加成员变量`pbftmanager`。
