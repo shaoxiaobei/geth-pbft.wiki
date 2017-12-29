@@ -128,7 +128,7 @@
 # miner
 1、worker.go
 
-* 在函数`wait()`里触发`ExecDoneEvent`.
+* 在函数`wait()`里触发`ExecDoneEvent`.因为在此时区块才真正上链。
 
 2、agent.go
 
