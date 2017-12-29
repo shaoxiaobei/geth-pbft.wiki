@@ -124,6 +124,14 @@
 
 4、api.go
 * 新建了一个包minerapi，在函数`NewPrivateMinerAPI()`里实现了包里定义的接口，用于解决viewchange结束后重新开启挖矿过程中循环包导入的问题。
+
+# miner
+1、worker.go
+
+* 在函数`wait()`里触发`ExecDoneEvent`.
+2、agent.go
+
+* 在函数`mine()`里增加从通道`CommittedBlock`取出Block的处理。这里取出的Block是从非主节点里传过来的Block，同主节点一样将会被worker写入到区块链上，而不是`imported chain segment`.
 # core/types
 1、pbft_massage.go
 
