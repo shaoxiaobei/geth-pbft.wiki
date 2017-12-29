@@ -28,7 +28,12 @@
 * 在函数`processEvent()`里实现了挖矿的停止与重新启动。
 
 * 定义全局变量`PBFTCore`,作为`stateUpdateEvent`和`stateUpdatedEvent`事件的接收者。
+ 
+* 在函数`processEvent()`里对`viewChangedEvent`进行处理的时候，miner.start()和miner.stop()之间休眠了1s。防止miner没有完全停止就重新开启挖矿了。
 
+* 新定义通道`CommittedBlock`用来接收非主节点传送的将要写到区块链上的block。
+
+* 在函数`executeOne()`里非主节点从PrePrepare消息中获取Block并把它放入通道`CommittedBlock`。
 2、pbft-persist.go
 
 * 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
