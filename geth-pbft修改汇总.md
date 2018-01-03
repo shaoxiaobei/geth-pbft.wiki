@@ -34,6 +34,8 @@
 * 新定义通道`CommittedBlock`用来接收非主节点传送的将要写到区块链上的block。
 
 * 在函数`executeOne()`里非主节点从PrePrepare消息中获取Block并把它放入通道`CommittedBlock`。
+
+* 新定义`CommittedEvent`,通过它返回`ExecDoneEvent`。
 2、pbft-persist.go
 
 * 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
@@ -101,7 +103,9 @@
 
 6、helper.go
 
-* 把`stateUpdateEvent`和`stateUpdatedEvent`这两个事件的传递方式改为调用函数`sendEvent()`进行传递。
+~* 把`stateUpdateEvent`和`stateUpdatedEvent`这两个事件的传递方式改为调用函数`sendEvent()`进行传递。~
+
+* 把`stateUpdateEvent`和`stateUpdatedEvent`这两个事件的传递方式改为放入Queue()队列。
 # core/eth
 1、handler.go
 * 给`protocolManager`增加成员变量`pbftmanager`。
