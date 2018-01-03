@@ -36,6 +36,7 @@
 * 在函数`executeOne()`里非主节点从PrePrepare消息中获取Block并把它放入通道`CommittedBlock`。
 
 * 新定义`CommittedEvent`,通过它返回`ExecDoneEvent`。
+
 2、pbft-persist.go
 
 * 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
@@ -147,6 +148,11 @@
 * 将`ViewChange_PQ`结构体里的成员变量`BlockHash`的类型由`string`类型变为`common.hash`的类型，此次更改还会涉及到其他地方的关于格式的修改，在这不做赘述，详情参见代码，解决`pset`、`qset`中`digest`存储错误的问题。
 
 2、仿照`fabric`新建一个文件`gen_block_json.go`，在该文件里定义的两个函数能够实现将`Block`转换成能够进行`json`编码的`Block`。
+
+# consensus/util/events
+1、events.go
+
+* 定义全局变量`ManagerImpl`，并在初始化`managerImpl`的时候给它赋值。
 # 其他修改
 1、防止编译过程报错，用fabric 0.6版本下的`gorocksdb`包代替从新下载的`gorocksdb`包。该包位于`fabric/vendor/github.com/tecbot`目录下。
 
