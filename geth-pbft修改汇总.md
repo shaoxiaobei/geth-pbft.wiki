@@ -64,6 +64,8 @@
 
 * 状态重建时在函数`restoreLastSeqNo()`把`lastExec`里重新赋值为`instance.seqNo`。
 
+* 定义全局变量N,使`LastExec`指向N。
+
 3、viewchange.go
 * 在函数`ConvertMapToStruct(msgList map[uint64]string)`里面增加给`xset`分配空间的操作。
 
@@ -107,6 +109,10 @@
 ~* 把`stateUpdateEvent`和`stateUpdatedEvent`这两个事件的传递方式改为调用函数`sendEvent()`进行传递。~
 
 * 把`stateUpdateEvent`和`stateUpdatedEvent`这两个事件的传递方式改为放入Queue()队列。
+# core
+1、blockchain.go
+
+* 定义全局变量`ImportNum`,在函数`report()`里获取重启之后导入的区块数。
 # core/eth
 1、handler.go
 * 给`protocolManager`增加成员变量`pbftmanager`。
@@ -148,6 +154,11 @@
 * 将`ViewChange_PQ`结构体里的成员变量`BlockHash`的类型由`string`类型变为`common.hash`的类型，此次更改还会涉及到其他地方的关于格式的修改，在这不做赘述，详情参见代码，解决`pset`、`qset`中`digest`存储错误的问题。
 
 2、仿照`fabric`新建一个文件`gen_block_json.go`，在该文件里定义的两个函数能够实现将`Block`转换成能够进行`json`编码的`Block`。
+
+# eth/downloader
+1、downloader.go
+
+* 在函数`syncWithPeer()`里，触发`DoneEvent`之后对N也就是对`LastExec`进行更新。
 
 # consensus/util/events
 1、events.go
