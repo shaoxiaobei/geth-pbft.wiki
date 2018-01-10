@@ -106,4 +106,25 @@ var Sync SYNC
 ```
 因为Remote peer的pHead只是在刚`admin.addPeer`的时候更新了一次，后面都没有进行更新。所以需要先调用握手协议进行更新。
 
+* `peerapi`包：peerAPI.go里定义了一个接口，实现了需要在`Synchronise2(peer *peerapi.PeerImpl) `和`RetryHandShake(peer *peerapi.PeerImpl) `里调用的`Head()`和`Handshake()`方法。
+```
+type PeerInterface interface{
+	Head() (hash common.Hash, td *big.Int)
+	Handshake(network uint64, td *big.Int, head common.Hash, genesis common.Hash) error
+}
 
+type PeerImpl struct{
+	PEER PeerInterface
+	ID string
+}
+
+var Peer PeerImpl
+```
+全局变量Peer在函数`BestPeer()`里，如果找到bestPeer，就用该bestPeer实现`Peer.PEER`接口（采用`newpeerapi（）`方法），并给`Peer.ID`赋值。
+```
+if bestPeer!=nil{
+		newpeerapi(bestPeer)
+		peerapi.Peer.ID = bestPeer.id
+		//fmt.Printf("----best peer id is %s",peerapi.Peer.ID)
+	}
+```
