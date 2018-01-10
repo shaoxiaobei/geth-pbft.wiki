@@ -71,3 +71,39 @@ func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *types.Checkpoint) {
 ```
 通过`instance.retryStateTransfer(target)`会逐步调用到`func (helper *Helper) UpdateState(tag interface{}, target *types.BlockchainInfo, peers []*types.PeerID)`,最终把`stateUpdateEvent{tag, target, peers}`放入了`Queue()`队列。
 > 最开始`stateUpdateEvent`放入`Queue()`队列里不能触发是因为通道里已经有了checkpointMsg等待处理，而stateupdateevent是由来自另外一个peer的checkpointMsg触发的。来自另外一个peer的checkpointMsg不处理完，通道里的checkpointMsg就没法处理。二者陷入的死循环。为了解决这个问题，把`Queue()`返回的`events`通道的长度由0变为了1，问题解决。
+# stateupdateevent的处理
+stateupadateevent触发之后，会对该事件进行处理。这里取消了对`stateUpdatedEvent`的调用，把对它的处理放在了`stateUpdateEvent`的处理里面。处理的方式是移动高低水位、更新LastExec等。处理完毕后会进行区块同步。 触发stateupdateevent之后必须进行区块同步，否则就算移动完高低水位、lastExec更新，新区块也不能导入，因为新区块找不到祖先节点，会报“unknown ancestor”的错误。实现区块同步的具体操作如下：
+```
+logger.Infof("-----block synchronise start, try to handshake") ////xiaobei 1.8
+		err := synch.Sync.RetryHandShake(&peerapi.Peer) ////xiaobei 1.9
+		if err == nil{
+			synch.Sync.Synchronise2(&peerapi.Peer)////xiaobei 1.8
+			//fmt.Printf("----peerapi.Peer.ID is %s",peerapi.Peer.ID)////xiaobei 1.9
+			//instance.helper.StateUpdated(et.tag, et.BlockchainInfo)
+			et.peers = nil //--Agzs
+			return nil	
+		}
+```
+首先与链接的Peer重新进行一次握手协议，更新一下Remote Peer最新的`Head`和总难度值`TD`,然后再调用`Synchronise2()`与该`Remote Peer`进行同步。为了实现这个功能并避免循环包引入的错误，新定义了两个包，一个是`synch`包，另外一个是`peerapi`包。
+
+* `synch`包:sync.go下定义了两个接口和一个全局变量：
+```
+type SYNC interface{
+	Synchronise2(peer *peerapi.PeerImpl) 
+	RetryHandShake(peer *peerapi.PeerImpl) error
+}
+
+var Sync SYNC
+```
+全局变量`Sync`在`NewProtocolManager()`的时候被赋值，也就是`ProtocolManager`实现了这个接口。在eth包下的sync.go里分别实现了这两个函数。函数`RetryHandShake(peer *peerapi.PeerImpl) error`实现的功能是与传递过来的`peer`重新进行握手协议，获取remote peer最新的区块链状态，然后本节点再与该peer进行同步。如果不进行握手协议直接调用`Synchronise2(peer *peerapi.PeerImpl)`进行区块同步的话，就会在这里报错：
+```
+        pHead, pTd := peer.PEER.Head()
+	fmt.Printf("------best peer's head is %x",pHead) ////xiaobei 1.10
+	if pTd.Cmp(td) <= 0 {
+		log.Info("--pTd.Cmp(td) <= 0")////xiaobei 1.9
+		return
+	}
+```
+因为Remote peer的pHead只是在刚`admin.addPeer`的时候更新了一次，后面都没有进行更新。所以需要先调用握手协议进行更新。
+
+
