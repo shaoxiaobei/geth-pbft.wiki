@@ -27,6 +27,8 @@
 [解决并发读取map出错的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E5%B9%B6%E5%8F%91%E8%AF%BB%E5%8F%96map%E5%87%BA%E9%94%99%E7%9A%84%E9%97%AE%E9%A2%98)
 
 [解决节点重启后不能重新进行挖矿的问题（重启后分配SeqNo小于高水位）](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E8%8A%82%E7%82%B9%E9%87%8D%E5%90%AF%E5%90%8E%E4%B8%8D%E8%83%BD%E6%AD%A3%E5%B8%B8%E8%BF%9B%E8%A1%8C%E6%8C%96%E7%9F%BF%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%88%E9%87%8D%E5%90%AF%E5%90%8ESeqNo%E5%B0%8F%E4%BA%8E%E9%AB%98%E6%B0%B4%E4%BD%8D%EF%BC%89)
+
+[解决节点重启后不能正常进行挖矿的问题（重启后SeqNo大于高水位）](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E8%8A%82%E7%82%B9%E9%87%8D%E5%90%AF%E5%90%8E%E4%B8%8D%E8%83%BD%E6%AD%A3%E5%B8%B8%E8%BF%9B%E8%A1%8C%E6%8C%96%E7%9F%BF%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%88%E9%87%8D%E5%90%AF%E5%90%8ESeqNo%E5%A4%A7%E4%BA%8E%E9%AB%98%E6%B0%B4%E4%BD%8D%EF%BC%89)
 ## geth-pbft修改汇总
 
 [geth pbft修改汇总(从文件角度)](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft%E4%BF%AE%E6%94%B9%E6%B1%87%E6%80%BB)
