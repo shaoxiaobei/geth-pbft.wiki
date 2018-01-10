@@ -37,6 +37,10 @@
 
 * 新定义`CommittedEvent`,通过它返回`ExecDoneEvent`。
 
+* 把对`stateUpdatedEvent`的处理移到`stateUpdataEvent`里，取消`case stateUpdatedEvent`.
+
+* 对`stateUpdateEvent`处理时增加握手协议和区块同步的操作。
+
 2、pbft-persist.go
 
 * 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
@@ -125,6 +129,8 @@
 
 * 在函数`NewProtocolManager()`里加入语句`id := pb.GetID() `，从pbft获取节点的ID。
 
+* 在函数`NewProtocolManager()`里实现sync包下的接口`Sync`。
+
 2、backend.go
 * 在函数`CreateConsensusEngine()`里将`PBFT`的`manager`赋值给`protocolManager`的成员变量`pbftmanager`。(后改为在函数`NewProtocolManager()`里进行赋值)
 
@@ -136,6 +142,13 @@
 4、api.go
 * 新建了一个包minerapi，在函数`NewPrivateMinerAPI()`里实现了包里定义的接口，用于解决viewchange结束后重新开启挖矿过程中循环包导入的问题。
 
+5、peer.go
+* 新建函数`newpeerapi(p peerapi.PeerInterface)`实现peerapi包下全局变量`Peer`的接口。
+
+* 在函数`BestPeer()`里调用`newpeerapi`实现接口并给`Peer.ID`赋值。获取最优的peer。
+
+6、sync.go
+* 新建函数`RetryHandShake(peer *peerapi.PeerImpl) error`和`Synchronise2(peer *peerapi.PeerImpl)`,实现握手协议和区块同步功能。
 # miner
 1、worker.go
 
@@ -158,14 +171,18 @@
 # eth/downloader
 1、downloader.go
 
-* 在函数`syncWithPeer()`里，触发`DoneEvent`之后对N也就是对`LastExec`进行更新。
+* 在函数`syncWithPeer()`里，触发`DoneEvent`之后对N也就是对`LastExec`进行更新。（后进行更改，当不处于状态转换的时候才对`LastExec`进行更新）
 
 # consensus/util/events
 1、events.go
 
 * 定义全局变量`ManagerImpl`，并在初始化`managerImpl`的时候给它赋值。
+
+* 初始化`managerImpl`的时候把`events`通道的长度改为1，防止调用`stateUpdateEvent`的时候陷入无限等待。
 # 其他修改
 1、防止编译过程报错，用fabric 0.6版本下的`gorocksdb`包代替从新下载的`gorocksdb`包。该包位于`fabric/vendor/github.com/tecbot`目录下。
 
 2、启动挖矿时出现乱码，输出方法改为`%x`输出。
+
+3、新创建包`sync`和`peerapi`。
   
