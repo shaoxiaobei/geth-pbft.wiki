@@ -70,3 +70,4 @@ func (instance *pbftCore) witnessCheckpointWeakCert(chkpt *types.Checkpoint) {
 }
 ```
 通过`instance.retryStateTransfer(target)`会逐步调用到`func (helper *Helper) UpdateState(tag interface{}, target *types.BlockchainInfo, peers []*types.PeerID)`,最终把`stateUpdateEvent{tag, target, peers}`放入了`Queue()`队列。
+> 最开始`stateUpdateEvent`放入`Queue()`队列里不能触发是因为通道里已经有了checkpointMsg等待处理，而stateupdateevent是由来自另外一个peer的checkpointMsg触发的。来自另外一个peer的checkpointMsg不处理完，通道里的checkpointMsg就没法处理。二者陷入的死循环。为了解决这个问题，把`Queue()`返回的`events`通道的长度由0变为了1，问题解决。
