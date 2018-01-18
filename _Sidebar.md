@@ -18,7 +18,7 @@
 
 [解决状态同步出错的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5%E5%87%BA%E9%94%99%E7%9A%84%E9%97%AE%E9%A2%98)
 
-[解决未共识的块上链的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E6%9C%AA%E5%85%B1%E8%AF%86%E7%9A%84%E5%9D%97%E4%B8%8A%E9%93%BE%E7%9A%84%E9%97%AE%E9%A2%98)
+[解决未共识的块上链的问题（x）](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E6%9C%AA%E5%85%B1%E8%AF%86%E7%9A%84%E5%9D%97%E4%B8%8A%E9%93%BE%E7%9A%84%E9%97%AE%E9%A2%98)
 
 [解决接收不到NewBlockMsg触发viewchange的问题(解决循环包导入问题)](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E6%8E%A5%E6%94%B6%E4%B8%8D%E5%88%B0NewBlockMsg%E8%A7%A6%E5%8F%91viewchange%E7%9A%84%E9%97%AE%E9%A2%98(%E8%A7%A3%E5%86%B3%E5%BE%AA%E7%8E%AF%E5%8C%85%E5%AF%BC%E5%85%A5%E9%97%AE%E9%A2%98))
 
