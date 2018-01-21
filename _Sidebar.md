@@ -33,6 +33,8 @@
 [解决非主节点导入共识区块的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E9%9D%9E%E4%B8%BB%E8%8A%82%E7%82%B9%E5%AF%BC%E5%85%A5%E5%85%B1%E8%AF%86%E5%8C%BA%E5%9D%97%E7%9A%84%E9%97%AE%E9%A2%98)
 
 [解决不能处理TxMsg的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E4%B8%8D%E8%83%BD%E5%A4%84%E7%90%86TxMsg%E7%9A%84%E9%97%AE%E9%A2%98)
+
+[各种情况测试](https://github.com/shaoxiaobei/geth-pbft/wiki/%E5%90%84%E7%A7%8D%E6%83%85%E5%86%B5%E6%B5%8B%E8%AF%95)
 ## geth-pbft修改汇总
 
 [geth pbft修改汇总(从文件角度)](https://github.com/shaoxiaobei/geth-pbft/wiki/geth-pbft%E4%BF%AE%E6%94%B9%E6%B1%87%E6%80%BB)
