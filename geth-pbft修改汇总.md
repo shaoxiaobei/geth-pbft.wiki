@@ -41,6 +41,8 @@
 
 * 对`stateUpdateEvent`处理时增加握手协议和区块同步的操作。
 
+* 增加事件`CommittedEvent2`，方便非主节点导入区块后触发`ExecDoneEvent`。
+
 2、pbft-persist.go
 
 * 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
@@ -117,6 +119,8 @@
 1、blockchain.go
 
 * 定义全局变量`ImportNum`,在函数`report()`里获取重启之后导入的区块数。
+
+* 在函数`InsertChain()`里，触发`ChainEvents`之前触发`CommittedEvent2{}`，最终触发`ExecDoneEvent`。
 # core/eth
 1、handler.go
 * 给`protocolManager`增加成员变量`pbftmanager`。
@@ -130,6 +134,12 @@
 * 在函数`NewProtocolManager()`里加入语句`id := pb.GetID() `，从pbft获取节点的ID。
 
 * 在函数`NewProtocolManager()`里实现sync包下的接口`Sync`。
+
+* 给`ProtocolManager`增加成员变量`RecvBlockChan chan *types.Block`,用于接收达成共识的区块。
+
+* 在函数`Start()`里增加gorountine，`go pm.GetCommittedBlock()`，开启线程接收达成共识的区块。
+
+* 新建函数`func (pm *ProtocolManager) Insert(block *types.Block) `和`func (pm *ProtocolManager) GetCommittedBlock()`,用于循环接收达成共识的区块。
 
 2、backend.go
 * 在函数`CreateConsensusEngine()`里将`PBFT`的`manager`赋值给`protocolManager`的成员变量`pbftmanager`。(后改为在函数`NewProtocolManager()`里进行赋值)
@@ -149,6 +159,13 @@
 
 6、sync.go
 * 新建函数`RetryHandShake(peer *peerapi.PeerImpl) error`和`Synchronise2(peer *peerapi.PeerImpl)`,实现握手协议和区块同步功能。
+
+* 在函数`Synchronise(peer *peer)`里，peer为空时`atomic.StoreUint32(&pm.acceptTxs, 1)`,这么做的原因是即使节点没有开启挖矿也能对来自其他节点的交易进行接收处理。
+
+7、fetcher.go
+* 新定义全局变量`var FetcherFlag bool = false`。
+
+* 将`Fetcher`的一些成员变量的首字母改为大写，方便包外调用。
 # miner
 1、worker.go
 
