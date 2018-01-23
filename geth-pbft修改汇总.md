@@ -43,6 +43,8 @@
 
 * 增加事件`CommittedEvent2`，方便非主节点导入区块后触发`ExecDoneEvent`。
 
+* 定义了两个全局变量，`var ChangeViewFlag bool = false`和`var SendViewChangeFlag bool = false`, 用于在处理`StateupdateEvent`的时候判断view是否进行增加。
+
 2、pbft-persist.go
 
 * 修改函数`persistRequestBlock()`和函数`restoreState()`，使它们能够调用`gen_block_json.go`里的函数，对`block`正确进行JSON编码解码。
