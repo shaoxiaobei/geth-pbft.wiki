@@ -198,6 +198,16 @@
 * 定义全局变量`ManagerImpl`，并在初始化`managerImpl`的时候给它赋值。
 
 * 初始化`managerImpl`的时候把`events`通道的长度改为1，防止调用`stateUpdateEvent`的时候陷入无限等待。
+
+# ethapi
+1、ethapi.go
+
+* 增加`SendBatchTransactions`、`StartSend`、`StopSend`三个函数，实现每隔两秒发送一笔交易和停止发送交易的功能。
+
+# web3ext
+1、web3ext.go
+
+* 给web3中的eth对象增加`sendBatchTransactions`和`stopSend`方法，可在控制台通过输入`eth.sendBatchTransactions`和`eth.stopSend`调用。
 # 其他修改
 1、防止编译过程报错，用fabric 0.6版本下的`gorocksdb`包代替从新下载的`gorocksdb`包。该包位于`fabric/vendor/github.com/tecbot`目录下。
 
