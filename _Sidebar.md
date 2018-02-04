@@ -34,6 +34,8 @@
 
 [解决不能处理TxMsg的问题](https://github.com/shaoxiaobei/geth-pbft/wiki/%E8%A7%A3%E5%86%B3%E4%B8%8D%E8%83%BD%E5%A4%84%E7%90%86TxMsg%E7%9A%84%E9%97%AE%E9%A2%98)
 
+[增加批量发送交易的功能](https://github.com/shaoxiaobei/geth-pbft/wiki/%E5%A2%9E%E5%8A%A0%E6%89%B9%E9%87%8F%E5%8F%91%E9%80%81%E4%BA%A4%E6%98%93%E7%9A%84%E5%8A%9F%E8%83%BD)
+
 [各种情况测试](https://github.com/shaoxiaobei/geth-pbft/wiki/%E5%90%84%E7%A7%8D%E6%83%85%E5%86%B5%E6%B5%8B%E8%AF%95)
 ## geth-pbft修改汇总
 
