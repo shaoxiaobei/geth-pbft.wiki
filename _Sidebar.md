@@ -68,3 +68,6 @@
 
 
 [git merge](https://github.com/Agzs/geth-pbft-study/wiki/git-merge)
+
+##python
+[python导入pycrypto包](https://github.com/shaoxiaobei/geth-pbft/wiki/ubuntu%E4%B8%8B%E5%AE%89%E8%A3%85pycrypto)
