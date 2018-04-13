@@ -69,5 +69,7 @@
 
 [git merge](https://github.com/Agzs/geth-pbft-study/wiki/git-merge)
 
+[git冲突解决](https://github.com/shaoxiaobei/geth-pbft/wiki/git-%E5%86%B2%E7%AA%81%E8%A7%A3%E5%86%B3)
+
 ## python
 [python导入pycrypto包](https://github.com/shaoxiaobei/geth-pbft/wiki/ubuntu%E4%B8%8B%E5%AE%89%E8%A3%85pycrypto)
