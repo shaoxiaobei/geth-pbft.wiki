@@ -63,6 +63,8 @@
 
 [利用docker测试viewchange](https://github.com/shaoxiaobei/geth-pbft/wiki/%E5%88%A9%E7%94%A8docker%E6%B5%8B%E8%AF%95viewchange)
 
+[删除image、container](https://github.com/shaoxiaobei/geth-pbft/wiki/%E5%88%A0%E9%99%A4%E6%89%80%E6%9C%89docker-image-container)
+
 ## GIT
 [git新建仓库](https://github.com/shaoxiaobei/geth-pbft/wiki/git%E6%96%B0%E5%BB%BA%E4%BB%93%E5%BA%93)
 
