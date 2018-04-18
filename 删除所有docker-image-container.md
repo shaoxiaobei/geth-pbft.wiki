@@ -5,9 +5,12 @@
 
 2. 查看当前有些什么images
 `docker images`
+
 3. 删除images，通过image的id来指定删除谁
 `docker rmi`
+
 想要删除untagged images，也就是那些id为的image的话可以用
 `docker rmi $(docker images | grep "^" | awk "{print $3}")`
+
 要删除全部image的话
 `docker rmi $(docker images -q)`
