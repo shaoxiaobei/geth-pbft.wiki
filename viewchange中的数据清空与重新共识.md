@@ -23,6 +23,10 @@
 
 无论是在`geth-pbtf`里面还是`fabric`里面，一轮共识结束后，都会把`block`（或`RequestBatch`）放在区块链上。
 
+5、viewchange时，主节点需要选出一个checkpoint作为新view处理请求的起始状态。它会从checkpoint的集合中选出编号最大（假设编号为h）的checkpoint。为什么？
+
+假设A节点的checkpoint有第100条请求（stable checkpoint）、第120条请求，B节点的checkpoint有第120条请求（stable checkpoint）、第140条请求。如果选取最小的100最为新view下的起始状态，新编号100的请求发给B后，B会发现这条请求小于自己的低水位，会抛弃这条请求。相反，如果选取最大的140作为起始状态，A接收到大于自己高水位的请求，如果收到足够多（f+1？）个，就会触发状态转化，自动同步丢失的请求来追赶上其他节点的步伐。
+
 # 重新共识
 在一轮`viewchange`过程的最后--函数`processNewView2()`里，会把`XSet`里存储的区块的`view`信息更新成最新的`view`，并生成在本节点生成该区块对应的`preprepare`信息：
 ```
