@@ -1,4 +1,4 @@
-出现问题：signer1发送PrePrepare消息后，其他节点接收不到该消息，进而触发了viewChange事件。
+出现问题：调用以太坊的send无法发送fabric的pbft的共识消息——signer1发送PrePrepare消息后，其他节点接收不到该消息，进而触发了viewChange事件。
 ```
 > miner.start()
 INFO [10-31|16:19:09] Transaction pool price threshold updated price=18000000000
@@ -115,8 +115,8 @@ const (
 	FetchBlockMsgMsg = 0x07
 )
 ```
-各种共识消息将继承`Payload`接口，在函数`func (pm *ProtocolManager) handleMsg(p *peer) error`里取消对`ConsensusMsg`的处理，改为对各种消息类型进行分别处理，处理完之后再统一封装成为`PbftMessage`类型放入`Queue()`里面。在调用`p2p.send()`之前也在`func (p *peer) SendMsg(msg *types.PbftMessage) error`里对共识消息进行分类处理，处理成明确的共识消息类型后再发送出去。
-
+各种共识消息将继承`Payload`接口，作为接收方，在函数`func (pm *ProtocolManager) handleMsg(p *peer) error`里取消对`ConsensusMsg`的处理，改为对各种消息类型进行分别处理，处理完之后再统一封装成为`PbftMessage`类型放入`Queue()`里面。作为发送方，在调用`p2p.send()`之前也在`func (p *peer) SendMsg(msg *types.PbftMessage) error`里对共识消息进行分类处理，处理成明确的共识消息类型后再发送出去。
+https://github.com/Agzs/geth-pbft-study/wiki/%E7%BC%96%E8%AF%91%E8%BF%90%E8%A1%8C%E9%97%AE%E9%A2%98%E6%B1%87%E6%80%BB
 
 ~根据在代码中加入输出语句，猜想出错原因如下：signer1发送`preprepare`消息后，signer2的protocalManager接收来自signer1的消息后，经过层层调用，最终调用`func (pm *ProtocolManager) handle(p *peer) error`时在执行以下步骤时会报错：~
 ```
@@ -128,3 +128,6 @@ if err := p.Handshake(pm.networkId, td, head, genesis); err != nil {
 ~这里就直接返回了，不会再后期调用`func (pm *ProtocolManager) handleMsg(p *peer) error `，也就无法对`ConsensusMsg`进行处理，进而不能把`pbftMessage`放入manager的`events`管道。~
 
 ~在握手协议时进行报错的根本原因在于，在调用`func (p *peer) Handshake(network uint64, td *big.Int, head common.Hash, genesis common.Hash) error`的内部执行了`errc <- p.readStatus(network, &status, genesis)`，进而调用了`func (p *peer) readStatus(network uint64, status *statusData, genesis common.Hash) (err error)`。在这个函数里面报错地方有两个，第一个就是`readMsg`报错，再一个就是`status.GenesisBlock != genesis`~
+
+# 总结
+调用以太坊的send无法发送fabric的pbft的共识消息，原因是types.PbftMessage在p2p传播的时候被转换成inteface{}类型，而payload作为其成员变量也是接口类型，由于interface的类型转换比较混乱，RLP编码传参的类型是interface，初步猜想RLP可以编码，但是解码的时候，无法读取interface类型的数据。即以太坊采用的rlp编码方式不能对pbftMessage结构体里的空接口类型进行解码。解决方法是：作为接收方，在函数`func (pm *ProtocolManager) handleMsg(p *peer) error`里取消对`ConsensusMsg`的处理，改为对各种消息类型进行分别处理，处理完之后再统一封装成为`PbftMessage`类型放入`Queue()`里面。作为发送方，在调用`p2p.send()`之前也在`func (p *peer) SendMsg(msg *types.PbftMessage) error`里对共识消息进行分类处理，处理成明确的共识消息类型后再发送出去。
