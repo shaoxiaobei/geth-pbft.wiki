@@ -88,4 +88,5 @@ sudo ldconfig
 sudo apt-get install libz-dev
 sudo apt-get install libbz2-dev
 sudo apt-get install libsnappy-dev
+sudo apt-get install librocksdb-dev
 ```
